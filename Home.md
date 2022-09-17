@@ -1,25 +1,32 @@
 ## Overview
 
-The Apple ][ Kit, or `a2kit`, is a command line program, and also a library, supporting disk image manipulations with language comprehension.  It is written entirely in [rust](https://rust-lang.org).
+The Apple ][ Kit, or `a2kit`, is a command line program, and also a library, supporting disk image manipulations with language comprehension.  It is written entirely in [rust](https://rust-lang.org).  The tool is designed to work with a wide variety of operating system and shell combinations.
 
 ## Install
 
-The best way to install the latest is with [cargo](https://doc.rust-lang.org/cargo/index.html).
+One way to install the latest is with [cargo](https://doc.rust-lang.org/cargo/index.html).  More here after the first release.
 
 ## General Principle
 
-The tool is intended to be used with redirection and pipelines.  The `a2kit` command takes as its first argument on of several subcommands, such as `get`, `put`, `tokenize`, etc.. The input source and output destination are usually `stdin` and `stdout`, respectively.  Each subcommand is designed to be serviceable either as a node in a pipeline, or as a console interaction.  As an example, if one types
+The tool is intended to be used with shell pipelines.  The `a2kit` command takes as its first argument one of several subcommands, such as `get`, `put`, `tokenize`, etc..  Each subcommand is designed to be serviceable either as a node in a pipeline, or as a stand-alone console interaction.  As an example, if one types
 
 ```shell
-a2kit get -f hello -t atok < hello.dsk
+a2kit get -f hello -t atok -d hello.dsk
 ```
 
-the console will display a hex dump of the tokenized Applesoft program `HELLO` that is found on the disk image `hello.dsk`.  In order to display the detokenized BASIC listing, this can be piped into the `detokenize` subcommand:
+the console will display a hex dump of the tokenized Applesoft program `HELLO` that is found on the disk image `hello.dsk`.  In order to display the BASIC listing, this can be piped into the `detokenize` subcommand:
 
 ```shell
-a2kit get -f hello -t atok < hello.dsk | a2kit detokenize -t atok
+a2kit get -f hello -t atok -d hello.dsk | a2kit detokenize -t atok
 ```
 
-## Shell and OS Notes
+## Note on Input Redirection
 
-This tool should work with most shells on most operating systems that support the rust toolchain.  PowerShell is a notable exception.  The problem is there is no input redirection in PowerShell.  The workaround is to find a command to get the contents of a file and pipe it into `a2kit`.  One might think `Get-Content` would be that command, but in general it doesn't work due its very strong textual orientation.
+If you are using a shell that supports input redirection (PowerShell does not), there is sometimes a more compact notation.  For example, the following are equivalent:
+
+```shell
+a2kit get -f prog.bas | a2kit tokenize -t atxt -a 2049
+```
+```shell
+a2kit tokenize -t atxt -a 2049 < prog.bas
+```
