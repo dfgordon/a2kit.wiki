@@ -16,7 +16,6 @@ Integer | source | itxt
 Integer | tokens | itok
 
 It is important to realize `a2kit` will not automatically tokenize the source or detokenize the tokens.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages.md) for examples.
-```
 
 ## Sequential Text
 
