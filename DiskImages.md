@@ -16,6 +16,20 @@ a2kit mkdsk -v test.disk -t po -k 5.25in > myblank.po
 
 The additional option, `-k 5.25in`, tells `a2kit` to create a 5.25 inch floppy disk image.
 
+## Delete and Rename
+
+To delete a file or directory,
+
+```shell
+a2kit delete -f path/to/item -d mydisk.dsk
+```
+
+If `item` is a directory it must be empty.  To rename,
+
+```shell
+a2kit rename -f path/to/file -n new.name -d mydisk.dsk
+```
+
 ## Directory Listing
 
 You can display the catalog of a disk using the `catalog` subcommand:

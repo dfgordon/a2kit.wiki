@@ -30,3 +30,11 @@ a2kit get -f prog.bas | a2kit tokenize -t atxt -a 2049
 ```shell
 a2kit tokenize -t atxt -a 2049 < prog.bas
 ```
+
+## PowerShell Caveat
+
+PowerShell uses an object pipeline, which tends to mangle raw binary.  As of this writing, native shell commands that pass raw binary, such as `a2kit`, have to be wrapped in a native shell.  For example, from Windows PowerShell you must do this:
+
+```shell
+cmd /c 'a2kit get -f prog.bas | a2kit tokenize -t atxt -a 2049'
+```
