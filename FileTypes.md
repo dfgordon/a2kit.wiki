@@ -2,7 +2,7 @@
 
 ## Binary Files
 
-When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the starting is discarded.  As a result the starting address has to be specified anew for each node in the pipeline.
+When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the starting address is discarded.  As a result the starting address has to be specified anew for each node in the pipeline.
 
 ## BASIC Language Files
 
@@ -15,7 +15,7 @@ Applesoft | tokens | atok
 Integer | source | itxt
 Integer | tokens | itok
 
-It is important to realize `a2kit` will not automatically tokenize the source or detokenize the tokens.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages.md) for examples.
+It is important to realize `a2kit` will not automatically tokenize the source or detokenize the tokens.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages) for examples.
 
 ## Sequential Text
 
