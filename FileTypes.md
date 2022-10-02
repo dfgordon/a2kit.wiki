@@ -1,8 +1,10 @@
-# File Types
+# High Level File Types
+
+The following are high level types that are analogous to the types exposed by the BASIC API.
 
 ## Binary Files
 
-When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the starting address is discarded.  As a result the starting address has to be specified anew for each node in the pipeline.
+When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the starting address is discarded.  As a result the starting address has to be specified anew for each node in the pipeline.  If you are interested in retaining the full information see the [low level](LowLevel) page.
 
 ## BASIC Language Files
 
@@ -33,6 +35,37 @@ a2kit get -f mytext -t raw -d img.dsk
 
 will display a hex dump.  When passing text through a pipeline, take care to select `raw` or `txt` appropriately at each stage. 
 
-## Random Access Text (Sparse Files)
+## Random Access Text
 
-The `a2kit` library is fully capable of handling sparse files in general and random access text files in particular.  On the other hand, the command line interface (CLI), at present, has no awareness of this.  Reading a sparse file from the CLI will work, but the data will be packed in a confusing way.
+Random access text files have to be manipulated with the aid of a JSON representation which is assigned the abstract file type `rec` (records).  For example, to get a random access file from a ProDOS image use
+
+```shell
+a2kit get -f myrecords -t rec -d img.dsk
+```
+
+For DOS 3.3 the record length has to be given:
+
+```shell
+a2kit get -f myrecords -t rec -d img.dsk -l 127
+```
+
+This will display a JSON string representing the file.  It might look something like this:
+
+```json
+{
+    "a2kit_type": "rec",
+    "record_length": 127,
+    "records": {
+        "5": ["field1","field2"],
+        "2": ["field"]
+    }
+}
+```
+
+Notice the record numbers do not have to be in any sequence or order.  This structure can be passed along the pipeline, for example, you can copy the records from a DOS 3.3 disk to a ProDOS disk:
+
+```shell
+a2kit get -f myrecords -t rec -d img.dsk -l 127 | a2kit put -f myrecords -t rec -d img.po
+```
+
+It is important to realize that in order to `put` a random access text file, the source needs to be in the JSON representation.  This is different from the other basic file types where the source can be a simple binary or text file.

@@ -80,6 +80,20 @@ Note that the load address argument `-a` is needed for binary files.  This is an
 
 Note that `put` is always the end of the pipeline.
 
+## Copying Files
+
+To copy files from one place to another, e.g. disk image to disk image, disk image to local, etc., simply construct the appropriate pipeline.  As long as the high level file types are used, there should be no issue in moving data between disparate disk image file systems.
+
+```shell
+# disk image to disk image example
+a2kit get -f file1 -t txt -d disk1.dsk | a2kit put -f file1 -t txt -d disk2.dsk
+```
+
+```shell
+# disk image to local example
+a2kit get -f file1 -t txt -d disk1.dsk > file1.txt
+```
+
 ## Making Directories
 
 You cannot create directories using `put`, instead use `mkdir`:

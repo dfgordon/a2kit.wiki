@@ -1,10 +1,19 @@
 ## Overview
 
-The Apple ][ Kit, or `a2kit`, is a command line program, and also a library, supporting disk image manipulations with language comprehension.  It is written entirely in [rust](https://rust-lang.org).  The tool is designed to work with a wide variety of operating system and shell combinations.
+The Apple ][ Kit, or `a2kit`, is a command line interface (CLI), and also a library, supporting disk image manipulations with language comprehension.  It is written entirely in [rust](https://rust-lang.org).  The tool is designed to work with a wide variety of operating system and shell combinations.
 
 ## Install
 
-One way to install the latest is with [cargo](https://doc.rust-lang.org/cargo/index.html).  More here after the first release.
+One way to install the latest is with [cargo](https://doc.rust-lang.org/cargo/index.html).  In order to do this you will need the rust toolchain, see [rustup](https://rust-lang.github.io/rustup/index.html).  Once the toolchain is installed, the CLI is installed by typing
+
+```shell
+cargo install a2kit
+```
+
+When the project is farther along pre-compiled binaries might be offered, but at present these do not exist.
+
+If you want to use `a2kit` as a library, edit your `Cargo.toml` to include `a2kit` under `[dependencies]`.
+
 
 ## General Principle
 
