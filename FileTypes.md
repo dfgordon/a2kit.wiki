@@ -69,3 +69,7 @@ a2kit get -f myrecords -t rec -d img.dsk -l 127 | a2kit put -f myrecords -t rec 
 ```
 
 It is important to realize that in order to `put` a random access text file, the source needs to be in the JSON representation.  This is different from the other basic file types where the source can be a simple binary or text file.
+
+## Other Types
+
+You can always use the `retype` subcommand to change one of the above types into any other type, e.g., you can change a binary file into a ProDOS system file.  Of course the contents of the file must be consistent with the requirements of the type.  If the block-wise storage pattern needs to be controlled you can use the `any` representation, see [low level](LowLevel).

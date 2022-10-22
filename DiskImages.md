@@ -5,18 +5,31 @@
 You can create a blank disk using the `mkdsk` subcommand:
 
 ```shell
-a2kit mkdsk -v 254 -t do > myblank.do
+a2kit mkdsk -v 254 -t do > myblank.dsk
 ```
 
-The fact that the volume argument `-v` is a number tells `a2kit` to create a DOS 3.3 file system, and the `do` type tells it to use DOS ordering.  If the volume is a valid ProDOS filename, `a2kit` knows to create a ProDOS file system:
+The fact that the volume argument `-v` is a number tells `a2kit` to create a DOS 3.3 file system, and the `do` type tells it to use a DOS ordered DSK image.  If the volume is a valid ProDOS filename, `a2kit` knows to create a ProDOS file system:
 
 ```shell
-a2kit mkdsk -v test.disk -t po -k 5.25in > myblank.po
+a2kit mkdsk -v test.disk -t po -k 3.5in > myblank.dsk
 ```
 
-The additional option, `-k 5.25in`, tells `a2kit` to create a 5.25 inch floppy disk image.
+The additional option, `-k 3.5in`, tells `a2kit` to create a 3.5 inch floppy disk image.  As of this writing the allowed values of `-t` are
 
-## Delete and Rename
+argument value | image type | comment
+---------------|------------|--------
+do | DSK | direct dump of DOS ordered sectors, already decoded
+po | DSK | direct dump of ProDOS blocks, already decoded
+woz1 | WOZ version 1 | disk tracks are emulated down to the bit level
+woz2 | WOZ version 2 | more flexible version of woz1
+
+## Regarding WOZ Images
+
+The WOZ format is a faithful reproduction of what is on a real disk track, which is important for emulators that may be expected to consume proprietary disk formats and file systems.  `a2kit` is not an emulator: its ability to consume a WOZ disk is only as good as its knowledge of the way the disk is formatted.  Low level operations at the track level are always possible, but the results of attempting high level file operations on a disk with a proprietary format are undefined.  On the other hand, if you have a WOZ image with standard formatting, everything should work the same as with DSK images.
+
+## Modifying Files
+
+You cannot overwrite a file except by deleting and re-saving.  This is a deliberate design choice.  You can modify files as follows.
 
 To delete a file or directory,
 
@@ -28,6 +41,19 @@ If `item` is a directory it must be empty.  To rename,
 
 ```shell
 a2kit rename -f path/to/file -n new.name -d mydisk.dsk
+```
+
+To change the file type and sub-type,
+
+```shell
+a2kit retype -f path/to/file -t sys -a 8192 -d mydisk.woz
+```
+
+To lock or unlock a file,
+
+```shell
+a2kit lock -f path/to/file -d mydisk.woz
+a2kit unlock -f path/to/file -d mydisk.woz
 ```
 
 ## Directory Listing
@@ -82,17 +108,23 @@ Note that `put` is always the end of the pipeline.
 
 ## Copying Files
 
-To copy files from one place to another, e.g. disk image to disk image, disk image to local, etc., simply construct the appropriate pipeline.  As long as the high level file types are used, there should be no issue in moving data between disparate disk image file systems.
+To copy files pipe the result of `get` into `put`.  The main issue is whether to use the `any` type, or one of the more specific high level types.  If you are moving the file between disk images where the file systems are the same (e.g. both are DOS, both are ProDOS, etc.), the `any` type is the most fool-proof, because it will preserve sparse file structure and metadata.  Here is an example:
 
 ```shell
-# disk image to disk image example
-a2kit get -f file1 -t txt -d disk1.dsk | a2kit put -f file1 -t txt -d disk2.dsk
+# copy any kind of file between disk images with the same file system
+a2kit get -f sparse.file -t any -d prodos_disk.woz | a2kit put -f sparse.file -t any -d prodos_disk.dsk
 ```
 
+If the source or destination are local, everything still works, see the [low level](LowLevel) page for how the data is represented.
+
+If you are moving files between disk images with disparate file systems, the `any` type cannot be used.  Instead use a high level file type, e.g.
+
 ```shell
-# disk image to local example
-a2kit get -f file1 -t txt -d disk1.dsk > file1.txt
+# copy a specific file type, OK if file systems are different
+a2kit get -f file1 -t txt -d dos33_disk.dsk | a2kit put -f file1 -t txt -d prodos_disk.dsk
 ```
+
+The caveat is that these types assume a standard storage pattern, i.e., they assume that *only* random access text files can be sparse.
 
 ## Making Directories
 
