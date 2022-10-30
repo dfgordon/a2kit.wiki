@@ -4,7 +4,7 @@ The following are high level types that are analogous to the types exposed by th
 
 ## Binary Files
 
-When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the starting address is discarded.  As a result the starting address has to be specified anew for each node in the pipeline.  If you are interested in retaining the full information see the [low level](LowLevel) page.
+The `a2kit` type code for a binary file is `bin`.  When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the starting address is discarded.  As a result the starting address has to be specified anew for each node in the pipeline.  If you are interested in retaining the full information see the [low level](LowLevel) page.
 
 ## BASIC Language Files
 
@@ -18,6 +18,18 @@ Integer | source | itxt
 Integer | tokens | itok
 
 It is important to realize `a2kit` will not automatically tokenize the source or detokenize the tokens.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages) for examples.
+
+## Assembly Language Files
+
+`a2kit` has facilities for working with Merlin assembly language source files.  While these are essentially text files, they are encoded in a special way.  To keep the procedures similar to those for BASIC, we refer to the encoding on a disk image as "tokenized."  The `a2kit` type codes are as follows:
+
+Assembly | format | type code
+------|--------|----------
+Merlin | local source | mtxt
+Merlin | disk image source | mtok
+any | assembled executable | bin
+
+Just as with BASIC program files, `a2kit` will not automatically "tokenize" local source files or "detokenize" source files taken from a disk image.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages) for examples.
 
 ## Sequential Text
 

@@ -1,12 +1,14 @@
-## Language Services
+# Language Services
 
-You can error check language files using the `verify` subcommand:
+Languages understood by `a2kit` include Applesoft BASIC, Integer BASIC, and Merlin assembly language.  You can error check language files using the `verify` subcommand:
 
 ```shell
 a2kit get -f program.bas | a2kit verify -t atxt
 ```
 
 If the input source is omitted, you can enter lines of code into the console.  The verify command forwards its input so that it can be inserted in a pipeline.  As of this writing, `verify` checks syntax only.
+
+## BASIC
 
 You can tokenize either Applesoft or Integer BASIC code using the `tokenize` subcommand.  For example, to error check and then tokenize Integer BASIC, use
 
@@ -24,4 +26,24 @@ You can detokenize either Applesoft or Integer BASIC code using the `detokenize`
 
 ```shell
 a2kit get -f program1 -t itok -d progs.dsk | a2kit detokenize -t itok
+```
+
+## Merlin Assembly Language
+
+At present `a2kit` will parse all Merlin assembly language as Merlin 16+, with the 65816 as the target processor.  Merlin 8 and the 65(C)02 are subsets.
+
+The assembly language services are setup to be very similar to BASIC services.  You can use `verify`, `tokenize`, and `detokenize` subcommands the same way.  The thing to understand is that by "tokenization" we really mean "text encoding," when it comes to Merlin.
+
+If you want to display a Merlin source file directly from a disk image, the pipeline is
+
+```shell
+a2kit get -f asm.prog.s -t mtok -d progs.dsk | a2kit detokenize -t mtok
+```
+
+The reason you cannot simply `get` a `txt` type is that Merlin source files are encoded in a special way.
+
+Similarly, if you want to transfer a Merlin source file from a modern text editor to a disk image, the pipeline is
+
+```shell
+a2kit get -f asm.prog.s | a2kit tokenize -t mtxt | a2kit put -f asm.prog.s -t mtok -d progs.dsk
 ```
