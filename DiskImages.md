@@ -11,7 +11,7 @@ a2kit mkdsk -v 254 -t do > myblank.dsk
 The fact that the volume argument `-v` is a number tells `a2kit` to create a DOS 3.3 file system, and the `do` type tells it to use a DOS ordered DSK image.  If the volume is a valid ProDOS filename, `a2kit` knows to create a ProDOS file system:
 
 ```shell
-a2kit mkdsk -v test.disk -t po -k 3.5in > myblank.dsk
+a2kit mkdsk -v test.disk -t po -k 3.5in > myblank.po
 ```
 
 The additional option, `-k 3.5in`, tells `a2kit` to create a 3.5 inch floppy disk image.  As of this writing the allowed values of `-t` are
@@ -22,6 +22,19 @@ do | DSK | direct dump of DOS ordered sectors, already decoded
 po | DSK | direct dump of ProDOS blocks, already decoded
 woz1 | WOZ version 1 | disk tracks are emulated down to the bit level
 woz2 | WOZ version 2 | more flexible version of woz1
+
+## Bootable Disks
+
+If you want a DOS 3.3 disk to be bootable, you must use the `-i` flag ("include DOS"):
+
+```shell
+a2kit mkdsk -i -v 254 -t do > my_bootable.dsk
+a2kit get -f hello.bas | a2kit tokenize -t atxt -a 2049 | a2kit put -f hello -t atok -d my_bootable.dsk
+```
+
+The second line copies a greeting program - assumed to be in the working directory - to the disk image, with the filename `HELLO`.  The DOS tracks assume this greeting program exists.
+
+In order to make a ProDOS disk bootable, you have to copy the necessary files from an existing disk image, see [Copying Files](#copying-files).
 
 ## Regarding WOZ Images
 
@@ -75,12 +88,12 @@ a2kit catalog -f subir1/subdir2 -d mydisk.dsk
 You can get file data from a disk image using the `get` subcommand:
 
 ```shell
-a2kit get -f subdir/program1 -t atok -d fsdir/mydisk.dsk
+a2kit get -f subdir/program1 -t atok -d localdir/localfile.dsk
 ```
 
-The last two arguments tell `a2kit` that the file is within a disk image, rather in the regular file system.  One has to keep straight that the `-f` argument is a path *inside* the disk image, while `-d` is the path to the disk image itself.  The output is the tokenized code.  In this example it is displayed to the console as a hex dump.  If the output is redirected it will contain the raw binary.
+The type of the file is given by the `-t` argument, which in this example has the value `atok`, corresponding to tokenized Applesoft.  The `-d` argument tells `a2kit` that the file is within a disk image, rather in the regular file system.  One has to keep straight that the `-f` argument is a path *inside* the disk image, while `-d` is the path to the disk image itself.  The output is the tokenized code.  In this example it is displayed to the console as a hex dump.  If the output is redirected it will contain the raw binary.
 
-Binary data is handled similarly:
+Other types are handled similarly, e.g., to get a binary file:
 
 ```shell
 a2kit get -f subdir/binary1 -t bin -d mydisk.dsk

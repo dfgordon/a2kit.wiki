@@ -1,12 +1,26 @@
 # Language Services
 
-Languages understood by `a2kit` include Applesoft BASIC, Integer BASIC, and Merlin assembly language.  You can error check language files using the `verify` subcommand:
+Languages understood by `a2kit` include Applesoft BASIC, Integer BASIC, and Merlin assembly language.
+
+## Error Check
+
+You can error check language files using the `verify` subcommand:
 
 ```shell
 a2kit get -f program.bas | a2kit verify -t atxt
 ```
 
 If the input source is omitted, you can enter lines of code into the console.  The verify command forwards its input so that it can be inserted in a pipeline.  As of this writing, `verify` checks syntax only.
+
+## Minify
+
+You can reduce the size of a language file using the `minify` subcommand:
+
+```shell
+a2kit get -f program.bas | a2kit minify -t atxt
+```
+
+The transformations this entails will generally depend on the language.  As of this writing `minify` is only implemented for Applesoft BASIC.  For Applesoft, `minify` reduces variable names to the first two characters, and eliminates unnecessary separators and unquotes.  Note that `minify` does not renumber.  Renumbering will be provided in a separate subcommand.
 
 ## BASIC
 
