@@ -4,13 +4,13 @@ The Apple ][ Kit, or `a2kit`, is a command line interface (CLI), and also a [rus
 
 ## Install
 
-One way to install the latest is with [cargo](https://doc.rust-lang.org/cargo/index.html).  In order to do this you will need the rust toolchain, see [rustup](https://rust-lang.github.io/rustup/index.html).  Once the toolchain is installed, the CLI is installed by typing
+If you prefer to simply download an executable, visit the release page.
+
+If you want to use a package manager, you will need the rust toolchain, see [rustup](https://rust-lang.github.io/rustup/index.html).  Once the toolchain is installed, the CLI is installed by typing
 
 ```shell
 cargo install a2kit
 ```
-
-When the project is farther along pre-compiled binaries might be offered for selected platforms.
 
 If you want to use `a2kit` as a library, edit your `Cargo.toml` to include `a2kit` under `[dependencies]`.
 
@@ -28,6 +28,8 @@ the console will display a hex dump of the tokenized Applesoft program `HELLO` t
 ```shell
 a2kit get -f hello -t atok -d hello.dsk | a2kit detokenize -t atok
 ```
+
+There are many other possibilites, see the rest of the wiki pages for more examples.
 
 ## Note on Input Redirection
 

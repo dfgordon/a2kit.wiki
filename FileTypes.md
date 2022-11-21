@@ -2,6 +2,8 @@
 
 The following are high level types that are analogous to the types exposed by the BASIC API.
 
+For Pascal, `get` and `put` can only be used with binary or sequential text, or with file images.
+
 ## Binary Files
 
 The `a2kit` type code for a binary file is `bin`.  When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the starting address is discarded.  As a result the starting address has to be specified anew for each node in the pipeline.  If you are interested in retaining the full information see the [low level](LowLevel) page.

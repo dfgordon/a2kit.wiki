@@ -1,6 +1,6 @@
 # Language Services
 
-Languages understood by `a2kit` include Applesoft BASIC, Integer BASIC, and Merlin assembly language.
+Languages understood by `a2kit` include Applesoft BASIC, Integer BASIC, and Merlin assembly language.  While `a2kit` provides limited support for the Pascal file system, it cannot parse the Pascal language.
 
 ## Error Check
 

@@ -5,36 +5,41 @@
 You can create a blank disk using the `mkdsk` subcommand:
 
 ```shell
-a2kit mkdsk -v 254 -t do > myblank.dsk
+a2kit mkdsk -o dos33 -v 254 -t do > myblank.dsk
 ```
 
-The fact that the volume argument `-v` is a number tells `a2kit` to create a DOS 3.3 file system, and the `do` type tells it to use a DOS ordered DSK image.  If the volume is a valid ProDOS filename, `a2kit` knows to create a ProDOS file system:
+The argument `-o dos33` tells `a2kit` to create a DOS 3.3 file system, `-v 254` is the volume number, and `-t do` specifies the image type as DOS ordered DSK.  To create a 3.5 inch (800K) ProDOS disk:
 
 ```shell
-a2kit mkdsk -v test.disk -t po -k 3.5in > myblank.po
+a2kit mkdsk -o prodos -v test.disk -t po -k 3.5in > myblank.po
 ```
 
-The additional option, `-k 3.5in`, tells `a2kit` to create a 3.5 inch floppy disk image.  As of this writing the allowed values of `-t` are
-
-argument value | image type | comment
+argument flag | argument value | comment
 ---------------|------------|--------
-do | DSK | direct dump of DOS ordered sectors, already decoded
-po | DSK | direct dump of ProDOS blocks, already decoded
-woz1 | WOZ version 1 | disk tracks are emulated down to the bit level
-woz2 | WOZ version 2 | more flexible version of woz1
+-o | dos33 | DOS 3.3 operating system
+-o | ProDOS | ProDOS operating system
+-o | Pascal | Pascal operating system
+-t | do | DSK, direct dump of DOS ordered sectors, already decoded
+-t | po | DSK, direct dump of ProDOS blocks, already decoded
+-t | woz1 | WOZ version 1, disk tracks are emulated down to the bit level
+-t | woz2 | WOZ version 2, more flexible version of woz1
+-k | 5.25in | 140K floppy, default
+-k | 3.5in | 800K floppy
+-k | hdmax | 32MG hard disk
+-b | n/a | make disk bootable, DOS 3.3 only
 
 ## Bootable Disks
 
-If you want a DOS 3.3 disk to be bootable, you must use the `-i` flag ("include DOS"):
+If you want a DOS 3.3 disk to be bootable, you must use the `-b` flag:
 
 ```shell
-a2kit mkdsk -i -v 254 -t do > my_bootable.dsk
+a2kit mkdsk -b -o dos33 -v 254 -t do > my_bootable.dsk
 a2kit get -f hello.bas | a2kit tokenize -t atxt -a 2049 | a2kit put -f hello -t atok -d my_bootable.dsk
 ```
 
 The second line copies a greeting program - assumed to be in the working directory - to the disk image, with the filename `HELLO`.  The DOS tracks assume this greeting program exists.
 
-In order to make a ProDOS disk bootable, you have to copy the necessary files from an existing disk image, see [Copying Files](#copying-files).
+In order to make a ProDOS or Pascal disk bootable, you have to copy the necessary files from an existing disk image, see [Copying Files](#copying-files).
 
 ## Regarding WOZ Images
 
@@ -42,7 +47,7 @@ The WOZ format is a faithful reproduction of what is on a real disk track, which
 
 ## Modifying Files
 
-You cannot overwrite a file except by deleting and re-saving.  This is a deliberate design choice.  You can modify files as follows.
+You cannot overwrite a file except by deleting and re-saving.  You can modify files as follows.
 
 To delete a file or directory,
 
@@ -105,6 +110,14 @@ This also will display a hex dump on the console, or write raw binary to a file 
 a2kit get -f some/local/file
 ```
 
+Finally, there is a universal file representation, or *file image*, with the type `any`.  No matter what the file is, you can always do this:
+
+```shell
+a2kit get -f somefile -t any -d mydisk.woz
+```
+
+See the [low level](LowLevel) page for more on file images.
+
 Note that `get` is always the start of the pipeline, barring input redirection.
 
 ## Putting Files
@@ -128,7 +141,7 @@ To copy files pipe the result of `get` into `put`.  The main issue is whether to
 a2kit get -f sparse.file -t any -d prodos_disk.woz | a2kit put -f sparse.file -t any -d prodos_disk.dsk
 ```
 
-If the source or destination are local, everything still works, see the [low level](LowLevel) page for how the data is represented.
+Thanks to the file image representation, this pattern also works with local files.
 
 If you are moving files between disk images with disparate file systems, the `any` type cannot be used.  Instead use a high level file type, e.g.
 
