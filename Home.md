@@ -2,9 +2,13 @@
 
 The Apple ][ Kit, or `a2kit`, is a command line interface (CLI), and also a [rust](https://rust-lang.org) library, supporting disk image manipulations with language comprehension.  It is designed to work with a wide variety of operating system and shell combinations.
 
+## Scope
+
+This wiki applies to `a2kit` version 2.0.
+
 ## Install
 
-If you prefer to simply download an executable, visit the release page.
+If you prefer to simply download an executable, visit the [release page](https://github.com/dfgordon/a2kit/releases)
 
 If you want to use a package manager, you will need the rust toolchain, see [rustup](https://rust-lang.github.io/rustup/index.html).  Once the toolchain is installed, the CLI is installed by typing
 
@@ -14,10 +18,23 @@ cargo install a2kit
 
 If you want to use `a2kit` as a library, edit your `Cargo.toml` to include `a2kit` under `[dependencies]`.
 
+## Using CLI Help
+
+The CLI's built-in help is sometimes the best reference.  To get the general help
+
+```shell
+a2kit --help
+```
+
+To get help for a subcommand, e.g. `mkdsk`, use
+
+```shell
+a2kit mkdsk --help
+```
 
 ## General Principle
 
-The tool is intended to be used with shell pipelines.  The `a2kit` command takes as its first argument one of several subcommands, such as `get`, `put`, `tokenize`, etc..  Each subcommand is designed to be serviceable either as a node in a pipeline, or as a stand-alone console interaction.  As an example, if one types
+The CLI is intended to be used with shell pipelines.  The `a2kit` command takes as its first argument one of several subcommands, such as `get`, `put`, `tokenize`, etc..  Each subcommand is designed to be serviceable either as a node in a pipeline, or as a stand-alone console interaction.  As an example, if one types
 
 ```shell
 a2kit get -f hello -t atok -d hello.dsk
@@ -30,6 +47,10 @@ a2kit get -f hello -t atok -d hello.dsk | a2kit detokenize -t atok
 ```
 
 There are many other possibilites, see the rest of the wiki pages for more examples.
+
+## Contextual Output
+
+If output is going to the console, `a2kit` will produce a textual interpretation of the data, often involving hex strings.  If the output is a file or another pipeline node, binary data remains binary.  The textual representations of, e.g., tracks, sectors, and binary files, are intended only for console viewing.
 
 ## Note on Input Redirection
 

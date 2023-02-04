@@ -2,7 +2,7 @@
 
 The following are high level types that are analogous to the types exposed by the BASIC API.
 
-For Pascal, `get` and `put` can only be used with binary or sequential text, or with file images.
+For Pascal and CP/M, `get` and `put` can only be used with binary or sequential text, or with file images.
 
 ## Binary Files
 

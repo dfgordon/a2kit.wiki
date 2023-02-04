@@ -12,6 +12,16 @@ a2kit get -f program.bas | a2kit verify -t atxt
 
 If the input source is omitted, you can enter lines of code into the console.  The verify command forwards its input so that it can be inserted in a pipeline.  As of this writing, `verify` checks syntax only.
 
+## Renumber
+
+You can renumber an Applesoft language file using the `renumber` subcommand:
+
+```shell
+a2kit get -f program.bas | a2kit renumber -t atxt -b 0 -e 1000 -f 1 -s 1
+```
+
+This would renumber all lines with `0 <= line_number < 1000` starting on line 1 and stepping by 1.  Both line numbers and references to line numbers are updated.  The requested numbering has to be consistent with the existing numbering, e.g., when renumbering a segment it cannot cross into another segment, or else an error will be returned.
+
 ## Minify
 
 You can reduce the size of a language file using the `minify` subcommand:
@@ -20,9 +30,10 @@ You can reduce the size of a language file using the `minify` subcommand:
 a2kit get -f program.bas | a2kit minify -t atxt
 ```
 
-The transformations this entails will generally depend on the language.  As of this writing `minify` is only implemented for Applesoft BASIC.  For Applesoft, `minify` reduces variable names to the first two characters, and eliminates unnecessary separators and unquotes.  Note that `minify` does not renumber.  Renumbering will be provided in a separate subcommand.
+The transformations this entails will generally depend on the language.  As of this writing `minify` is only implemented for Applesoft BASIC.  For Applesoft, `minify` reduces variable names to the first two characters, and eliminates unnecessary separators and unquotes.  Note that in some cases further reduction
+can be obtained by using `renumber`.
 
-## BASIC
+## Tokenization
 
 You can tokenize either Applesoft or Integer BASIC code using the `tokenize` subcommand.  For example, to error check and then tokenize Integer BASIC, use
 

@@ -5,45 +5,64 @@
 You can create a blank disk using the `mkdsk` subcommand:
 
 ```shell
-a2kit mkdsk -o dos33 -v 254 -t do > myblank.dsk
+a2kit mkdsk -o dos33 -v 254 -t woz1 -d myblank.woz
 ```
 
-The argument `-o dos33` tells `a2kit` to create a DOS 3.3 file system, `-v 254` is the volume number, and `-t do` specifies the image type as DOS ordered DSK.  To create a 3.5 inch (800K) ProDOS disk:
+The argument `-o dos33` tells `a2kit` to create a DOS 3.3 file system, `-v 254` is the volume number, and `-t woz1` specifies the image type as WOZ version 1.  To create a 3.5 inch (800K) ProDOS disk:
 
 ```shell
-a2kit mkdsk -o prodos -v test.disk -t po -k 3.5in > myblank.po
+a2kit mkdsk -o prodos -v test.disk -t po -k 3.5in -d myblank.po
 ```
 
 argument flag | argument value | comment
 ---------------|------------|--------
+-v | number or name | volume designation per OS
+-o | dos32 | DOS 3.2 operating system
 -o | dos33 | DOS 3.3 operating system
--o | ProDOS | ProDOS operating system
--o | Pascal | Pascal operating system
+-o | prodos | ProDOS operating system
+-o | pascal | Pascal operating system
+-o | cpm2 | CP/M v2 operating system
 -t | do | DSK, direct dump of DOS ordered sectors, already decoded
 -t | po | DSK, direct dump of ProDOS blocks, already decoded
+-t | d13 | DSK, similar to `do`, but for 13 sector disks (DOS 3.2)
+-t | imd | IMD, structured sector data, already decoded
 -t | woz1 | WOZ version 1, disk tracks are emulated down to the bit level
 -t | woz2 | WOZ version 2, more flexible version of woz1
 -k | 5.25in | 140K floppy, default
+-k | 5.25in-osb-sd | Osborne 100K floppy
+-k | 5.25in-osb-dd | Osborne 200K floppy
+-k | 5.25in-kayii | Kaypro 200K floppy
+-k | 5.25in-kay4 | Kaypro 400K floppy
+-k | 3.5in-ss | 400K floppy
 -k | 3.5in | 800K floppy
--k | hdmax | 32MG hard disk
--b | n/a | make disk bootable, DOS 3.3 only
+-k | 8in | 250K floppy (std CP/M)
+-k | 8in-trs80 | TRS80 M2 600K floppy
+-k | 8in-nabu | Nabu 1M floppy
+-k | hdmax | 32MG logical hard disk
+-b | n/a | make disk bootable, DOS 3.x only
+
+`a2kit` will return an error if an illegal combination of arguments is attempted.
 
 ## Bootable Disks
 
-If you want a DOS 3.3 disk to be bootable, you must use the `-b` flag:
+If you want a DOS 3.x disk to be bootable, you must use the `-b` flag:
 
 ```shell
-a2kit mkdsk -b -o dos33 -v 254 -t do > my_bootable.dsk
+a2kit mkdsk -b -o dos33 -v 254 -t do -d my_bootable.dsk
 a2kit get -f hello.bas | a2kit tokenize -t atxt -a 2049 | a2kit put -f hello -t atok -d my_bootable.dsk
 ```
 
 The second line copies a greeting program - assumed to be in the working directory - to the disk image, with the filename `HELLO`.  The DOS tracks assume this greeting program exists.
 
-In order to make a ProDOS or Pascal disk bootable, you have to copy the necessary files from an existing disk image, see [Copying Files](#copying-files).
+In order to make a ProDOS or Pascal disk bootable, you have to copy the necessary files from an existing disk image, see [Copying Files](#copying-files).  For CP/M you would have to copy the reserved tracks ([sector by sector](LowLevel#sector-operations)), along with reserved blocks ([block by block](LowLevel#block-operations)), if any.
 
-## Regarding WOZ Images
+## Image Formats
 
-The WOZ format is a faithful reproduction of what is on a real disk track, which is important for emulators that may be expected to consume proprietary disk formats and file systems.  `a2kit` is not an emulator: its ability to consume a WOZ disk is only as good as its knowledge of the way the disk is formatted.  Low level operations at the track level are always possible, but the results of attempting high level file operations on a disk with a proprietary format are undefined.  On the other hand, if you have a WOZ image with standard formatting, everything should work the same as with DSK images.
+The [WOZ format](https://applesaucefdc.com/woz/) is probably the best Apple II image type to work with, because it is widely supported, well defined, supports various metadata, and avoids all the confusion about ordering that DSK suffers from.  The advantages of DSK variants are smaller size, and the ability to readily interpret a hex dump.
+
+Some WOZ images are reproductions of real disk tracks with proprietary formats.  Such reproductions are created using, e.g., [Applesauce](https://applesaucefdc.com/). If the file system or track layout is non-standard, most operations with `a2kit`, apart from viewing tracks, will result in `unknown format`.
+
+The IMD format is not ordinarily associated with Apple disk images.  It is included because there are a lot of non-Apple CP/M disks in this format.  The user may want to move files between the non-Apple and Apple CP/M disks.
 
 ## Modifying Files
 
@@ -161,6 +180,17 @@ a2kit mkdir -f path/to/subdir -d mydisk.dsk
 ```
 
 The parent directories must already exist.
+
+
+## Non-standard Filenames
+
+DOS 3.x filenames are ordinarily negative ASCII strings, but in general, the 30-byte buffer that holds the string is unrestricted. For example, the `CATALOG` of the DOS 3.1 system master displays `HELLO` in inverse video, because the filename buffer contains `0x08050c0c0f`.  If you want to do something like this with `a2kit`, you can use hex escapes (only for DOS 3.x).  Remember that you may need to "escape the escape," depending on your shell.  As an example, to make a file `HELLO` appear in inverse video:
+
+```bash
+a2kit put -f \\x08\\x05\\x0c\\x0c\\x0f -t itok -d mydisk.d13 < hello.itok
+```
+
+N.b. this has the consequence that the file cannot be readily accessed through direct commands.
 
 ## ProDOS Paths
 
