@@ -1,16 +1,28 @@
 # High Level File Types
 
-The following are high level types that are analogous to the types exposed by the BASIC API.
+The following are the high level file types defined by `a2kit`.  Applicability to specific file systems is noted at the end of each section.
 
-For Pascal and CP/M, `get` and `put` can only be used with binary or sequential text, or with file images.
+## Raw Files
+
+The `raw` type treats a file's allocation blocks as a byte stream, with no interpretation at all.  If the file is sparse, `a2kit` will concatenate the allocated blocks (sparse files can be handled fully using the `any` type).
+
+When a `raw` file is saved to a file system that maintains its own type codes (e.g. ProDOS), the file will be saved as text, regardless of contents.  This can be changed after the fact using the `retype` subcommand.
+
+The `raw` type works with any file system.
 
 ## Binary Files
 
-The `a2kit` type code for a binary file is `bin`.  When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the starting address is discarded.  As a result the starting address has to be specified anew for each node in the pipeline.  If you are interested in retaining the full information see the [low level](LowLevel) page.
+The `a2kit` type code for a binary file is `bin`.  When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the load address is discarded.  As a result the load address has to be specified anew for each node in the pipeline.  You can pass the full information about a file through the pipeline using the `any` type, see the [low level](LowLevel) page.
+
+The `bin` type works with any file system, but makes most sense for DOS and ProDOS, due to the variable load address.
+
+## Raw vs. Binary
+
+The `raw` and `bin` types are not quite the same.  The `raw` type has no assumed metadata structure, the `bin` type does.  For example, in DOS 3.x, the file's metadata is encoded as a header preceding the data.  The `raw` type will treat the header as part of the data, the `bin` type will not.  When writing there can be a further difference: the `bin` type will map to the file system's binary type (if applicable), while `raw` will map to the file system's text type (if applicable).
 
 ## BASIC Language Files
 
-BASIC is an interpreted language, but the representation on an Apple II disk is always tokenized, i.e., keywords and other symbols are represented by a single byte.  This byte is chosen to have no overlap with whatever text encoding is chosen.  When processing BASIC files you have to know whether you are dealing with a "source" file (almost always this will be found on the local file system, and never on a disk image), or a tokenized file.  The `a2kit` type codes are as follows:
+BASIC is an interpreted language, but the representation on an Apple II disk is usually tokenized, i.e., keywords and other symbols are represented by a single byte.  This byte is chosen to have no overlap with whatever text encoding is chosen.  When processing BASIC files you have to know whether you are dealing with a "source" file (almost always this will be found on the local file system, and not on a disk image), or a tokenized file.  The `a2kit` type codes are as follows:
 
 BASIC | format | type code
 ------|--------|----------
@@ -20,6 +32,8 @@ Integer | source | itxt
 Integer | tokens | itok
 
 It is important to realize `a2kit` will not automatically tokenize the source or detokenize the tokens.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages) for examples.
+
+Applesoft and Integer BASIC are specific to DOS and ProDOS.
 
 ## Assembly Language Files
 
@@ -33,9 +47,11 @@ any | assembled executable | bin
 
 Just as with BASIC program files, `a2kit` will not automatically "tokenize" local source files or "detokenize" source files taken from a disk image.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages) for examples.
 
+Merlin assembly language is specific to DOS and ProDOS.
+
 ## Sequential Text
 
-Text files on disk images may be encoded differently from those on the local file system.  For example, DOS 3.3 text files are negative ASCII and use carriage returns as line separators.  When using `get` and `put` the encoding is automatically converted if the file type is `txt`.  If you want to preserve the original encoding, use the file type `raw`.  As an example,
+Text files on disk images may be encoded differently from those on the local file system.  For example, DOS 3.3 text files are negative ASCII and use carriage returns as line separators.  When using `get` and `put` the encoding is automatically converted if the file type is `txt`.  If you want to preserve the original encoding, use the `raw` type.  As an example,
 
 ```shell
 a2kit get -f mytext -t txt -d img.dsk
@@ -47,7 +63,9 @@ will display readable text.  On the other hand,
 a2kit get -f mytext -t raw -d img.dsk
 ```
 
-will display a hex dump.  When passing text through a pipeline, take care to select `raw` or `txt` appropriately at each stage. 
+will display a hex dump.  When passing text through a pipeline, take care to select `raw` or `txt` appropriately at each stage.
+
+Sequential text works with any file system.
 
 ## Random Access Text
 
@@ -83,6 +101,8 @@ a2kit get -f myrecords -t rec -d img.dsk -l 127 | a2kit put -f myrecords -t rec 
 ```
 
 It is important to realize that in order to `put` a random access text file, the source needs to be in the JSON representation.  This is different from the other basic file types where the source can be a simple binary or text file.
+
+Random access text works with DOS and ProDOS.  `a2kit` does not yet support CP/M random access text files.  You can, however, use the `any` type to manipulate an arbitrary sparse file, including on CP/M.
 
 ## Other Types
 
