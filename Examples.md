@@ -1,12 +1,12 @@
 ## Prerequisites
 
-* UNIX-like shell is assumed
+* UNIX-like shell is assumed except where noted
 * a2kit must be installed and in the path
-* Some examples require Python 3 be installed and in the path
+* Some examples require Python 3.8 or higher be installed and in the path
 
 ## Make Bootable ProDOS Disk
 
-This is a shell session to create a ProDOS disk with an Applesoft greeting program.  For this example we suppose that the Applesoft source code `startup.bas` and the [file images](https://github.com/dfgordon/a2kit/wiki/LowLevel#file-images-and-the-any-type) for `PRODOS` and `BASIC.SYSTEM` are already in the working directory.
+This is a shell session to create a ProDOS disk with an Applesoft greeting program.  For the moment, suppose that the Applesoft source code `startup.bas` and the [file images](https://github.com/dfgordon/a2kit/wiki/LowLevel#file-images-and-the-any-type) for `PRODOS` and `BASIC.SYSTEM` are already in the working directory.
 
 ```shell
 # first create the disk
@@ -30,6 +30,33 @@ The file images can be obtained from another disk image containing the actual fi
 ```shell
 cd /path/to/my/file/images
 a2kit get -f prodos -t any -d legit.woz > prodos.json
+```
+
+## PowerShell Example
+
+Here is a Windows PowerShell script that deploys BASIC and assembly language files to a disk image.  This could be used, e.g., to accelerate a workflow where files are updated in a modern editor, and tested in an emulator.
+
+```ps1
+# Windows PowerShell script deploying files to a disk image.
+# This would be run from the local project directory.
+
+# Suppose we have a logical hard drive we are mounting in the emulator:
+Set-Variable dimg ($env:USERPROFILE + "\OneDrive\path\to\DISKS\emulatorHD.po")
+# Setup paths to the files within the disk image:
+Set-Variable f1 "path/to/project/my.assembly.s"
+Set-Variable f2 "path/to/project/my.basic"
+# There is no overwriting in a2kit, so delete first.
+# If the files do not exist we can keep going with no harm, despite the error messages.
+a2kit delete -d $dimg -f $f1
+a2kit delete -d $dimg -f $f2
+# The second pipe transports binary, so this will need to be wrapped in a native shell.
+# This is easiest if we put the pipelines into some strings.
+Set-Variable cmd1 ('a2kit get -f my.assembly.s | a2kit tokenize -t mtxt | a2kit put -d "' + $dimg + '" -f ' + $f1 + ' -t mtok')
+Set-Variable cmd2 ('a2kit get -f my.basic.bas | a2kit tokenize -a 2049 -t atxt | a2kit put -d "' + $dimg + '" -f ' + $f2 + ' -t atok')
+cmd /c $cmd1
+cmd /c $cmd2
+# Catalog the project directory so we can see if it looks alright
+a2kit catalog -d $dimg -f path/to/project
 ```
 
 ## Make a Bootable Kaypro CP/M Disk
