@@ -18,7 +18,7 @@ The `bin` type works with any file system, but makes most sense for DOS and ProD
 
 ## Raw vs. Binary
 
-The `raw` and `bin` types are not quite the same.  The `raw` type has no assumed metadata structure, the `bin` type does.  For example, in DOS 3.x, the file's metadata is encoded as a header preceding the data.  The `raw` type will treat the header as part of the data, the `bin` type will not.  When writing there can be a further difference: the `bin` type will map to the file system's binary type (if applicable), while `raw` will map to the file system's text type (if applicable).
+The `raw` and `bin` types are not quite the same.  The `raw` type has no assumed metadata structure, the `bin` type does.  For example, in DOS 3.x, the file's metadata is encoded as a header preceding the data.  The `raw` type will treat the header as part of the data, the `bin` type will not.  When reading, the `raw` type will extend data to block boundaries, the `bin` type will stop at the EOF marker.  When writing, the `bin` type will map to the file system's binary type (if applicable), the `raw` type will map to the file system's text type (if applicable).
 
 ## BASIC Language Files
 
