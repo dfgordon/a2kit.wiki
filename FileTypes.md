@@ -4,7 +4,7 @@ The following are the high level file types defined by `a2kit`.  Applicability t
 
 ## Raw Files
 
-The `raw` type treats a file's allocation blocks as a byte stream, with no interpretation at all.  If the file is sparse, `a2kit` will concatenate the allocated blocks (sparse files can be handled fully using the `any` type).
+The `raw` type treats a file's allocation blocks as a byte stream, with no interpretation at all.  If the file is sparse, `a2kit` will concatenate the allocated blocks (sparse files can be handled fully using the `any` type).  You can ask for the byte stream to be truncated at the EOF using the `--trunc` flag.  The exact effect of `--trunc` depends on how metadata is stored in the file system's directory.
 
 When a `raw` file is saved to a file system that maintains its own type codes (e.g. ProDOS), the file will be saved as text, regardless of contents.  This can be changed after the fact using the `retype` subcommand.
 
@@ -14,11 +14,21 @@ The `raw` type works with any file system.
 
 The `a2kit` type code for a binary file is `bin`.  When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the load address is discarded.  As a result the load address has to be specified anew for each node in the pipeline.  You can pass the full information about a file through the pipeline using the `any` type, see the [low level](LowLevel) page.
 
-The `bin` type works with any file system, but makes most sense for DOS and ProDOS, due to the variable load address.
+The `bin` type works with any file system.  You can set the load address to zero for file systems that don't use it.
 
 ## Raw vs. Binary
 
-The `raw` and `bin` types are not quite the same.  The `raw` type has no assumed metadata structure, the `bin` type does.  For example, in DOS 3.x, the file's metadata is encoded as a header preceding the data.  The `raw` type will treat the header as part of the data, the `bin` type will not.  When reading, the `raw` type will extend data to block boundaries, the `bin` type will stop at the EOF marker.  When writing, the `bin` type will map to the file system's binary type (if applicable), the `raw` type will map to the file system's text type (if applicable).
+While `bin` and `raw` both work with binary data, they differ in how metadata is handled.  Refer to the following table for the various distinctions.
+
+Property | raw | bin
+---------|-----|----
+`get` truncates at EOF | with `--trunc` maybe | always
+`get` strips header | never | always
+`put` sets EOF | always | always
+`put` adds header | never | always
+`put` maps to FS type | text | binary
+
+Further details depend on the file system.
 
 ## BASIC Language Files
 
@@ -60,10 +70,10 @@ a2kit get -f mytext -t txt -d img.dsk
 will display readable text.  On the other hand,
 
 ```shell
-a2kit get -f mytext -t raw -d img.dsk
+a2kit get -f mytext -t raw -d img.dsk --trunc
 ```
 
-will display a hex dump.  When passing text through a pipeline, take care to select `raw` or `txt` appropriately at each stage.
+will display a hex dump.  When forming a pipeline use `txt` unless you have a specific reason to use `raw`.
 
 Sequential text works with any file system.
 
@@ -100,7 +110,7 @@ Notice the record numbers do not have to be in any sequence or order.  This stru
 a2kit get -f myrecords -t rec -d img.dsk -l 127 | a2kit put -f myrecords -t rec -d img.po
 ```
 
-It is important to realize that in order to `put` a random access text file, the source needs to be in the JSON representation.  This is different from the other basic file types where the source can be a simple binary or text file.
+If you want to `put` a local file as random access text, it must be in the JSON representation.  N.b. this is different from the other basic file types where the source can be a simple binary or text file.
 
 Random access text works with DOS and ProDOS.  `a2kit` does not yet support CP/M random access text files.  You can, however, use the `any` type to manipulate an arbitrary sparse file, including on CP/M.
 

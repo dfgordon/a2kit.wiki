@@ -73,8 +73,8 @@ The `a2kit retype` command works a bit differently on CP/M.  Changing the type i
 
 ## CP/M File Types
 
-When working with CP/M files, you will probably be using either `txt`, `raw`, or `any`.  As usual, the `any` type is the most fool-proof for copying or archiving a file.  Regarding `bin`, CP/M has no concept of a variable load address, so `raw` is more applicable.
+When working with CP/M files, you will probably be using `txt`, `bin`, or `any`.  As usual, the `any` type is the most fool-proof for copying or archiving a file.  Regarding `bin`, CP/M has no concept of a variable load address, so just specify an arbitrary one (e.g. `0`).  You can also use `raw`, but remember to `get` using `--trunc` if you want to keep the EOF (such as it is in CP/M).
 
-As of this writing, `a2kit` does not comprehend Microsoft BASIC, which is the version of BASIC most likely to be found on a CP/M disk.  For BASIC programs that are not tokenized, you can `get` them as `txt`.  If they are tokenized you can get them as `raw` or `any` (no data is lost, it just won't be readable).
+As of this writing, `a2kit` does not comprehend Microsoft BASIC, which is the version of BASIC most likely to be found on a CP/M disk.  For BASIC programs that are not tokenized, you can `get` them as `txt`.  If they are tokenized you can get them as `bin` or `any` (no data is lost, it just won't be readable).
 
 Random access text files can be copied or archived using `any`, but the `rec` type, which would allow them to be viewed and copied to other file systems, is not yet supported.
