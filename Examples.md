@@ -59,18 +59,57 @@ cmd /c $cmd2
 a2kit catalog -d $dimg -f path/to/project
 ```
 
+## Python Front End
+
+The following python module is a simple Python front-end.  This is used by some of the other examples, see below.  Save this as `a2kit.py` in the directory with whatever script is importing it.
+
+```python
+'''Simple example of a Python front-end.
+This mirrors the back-end interface by defining functions that take
+the back-end's native argument list as a parameter.'''
+
+import subprocess
+
+def cmd(args):
+    '''run a2kit subcommand without any piped input or output, subcommand is first arg'''
+    compl = subprocess.run(["a2kit"]+args,capture_output=True,text=False)
+    if compl.returncode>0:
+        print(compl.stderr)
+        exit(1)
+def get(args):
+    '''run a2kit get in a subprocess and return the output'''
+    compl = subprocess.run(["a2kit","get"]+args,capture_output=True,text=False)
+    if compl.returncode>0:
+        print(compl.stderr)
+        exit(1)
+    return compl.stdout
+def pipe(args,pipe_in):
+    '''run a2kit with piped input and output, subcommand is first arg'''
+    compl = subprocess.run(["a2kit"]+args,input=pipe_in,capture_output=True,text=False)
+    if compl.returncode>0:
+        print(compl.stderr)
+        exit(1)
+    return compl.stdout
+def put(args,pipe_in):
+    '''run a2kit put in a subprocess with the given input'''
+    compl = subprocess.run(["a2kit","put"]+args,input=pipe_in,text=False)
+    if compl.returncode>0:
+        print(compl.stderr)
+        exit(1)
+```
+
 ## Make a Bootable Kaypro CP/M Disk
 
 In this example we use a Python script to create a bootable CP/M disk for a Kaypro 4.  To make a bootable CP/M disk, you will generally need to know some details about how the target vendor chose to lay out their format.  In the case of the Kaypro 4, the tricky thing is there are reserved blocks in the user area.
 
 ```python
-''''Script to make a bootable Kaypro DSDD disk.
+'''Script to make a bootable Kaypro DSDD disk.
 This illustrates some low level copying.'''
 
 import sys
-import subprocess
+import a2kit # front end, see above
 
-# Preliminary stuff
+# Parse command line
 if len(sys.argv)!=3:
     print("usage: python "+sys.argv[0]+" <path in> <path out>")
     print("<path in> path to an existing bootable disk image")
@@ -78,46 +117,30 @@ if len(sys.argv)!=3:
     exit(1)
 path_in = sys.argv[1]
 path_out = sys.argv[2]
-def a2kit_get(args):
-    '''run a2kit get in a subprocess and return the output'''
-    compl = subprocess.run(["a2kit","get"]+args,capture_output=True,text=False)
-    if compl.returncode>0:
-        print(compl.stderr)
-        exit(1)
-    return compl.stdout
-def a2kit_put(args,pipe_in):
-    '''run a2kit put in a subprocess with the given input'''
-    compl = subprocess.run(["a2kit","put"]+args,input=pipe_in,text=False)
-    if compl.returncode>0:
-        print(compl.stderr)
-        exit(1)
 
 # Make a blank image, this sets up the track layout etc. for a Kaypro DSDD disk
-compl = subprocess.run(["a2kit","mkdsk","-o","cpm2","-t","imd","-k","5.25in-kay4","-d",path_out])
-if compl.returncode>0:
-    print(compl.stderr)
-    exit(1)
+a2kit.cmd(["mkdsk","-o","cpm2","-t","imd","-k","5.25in-kay4","-d",path_out])
 
 # Copy the reserved track - it is on cylinder 0, side 0.
 # Kaypro DSDD has sectors 0-9 on side 0, sectors 10-19 on side 1
 print("copying reserved track")
 for sec in range(0,10):
     chs = "0,0," + str(sec)
-    sec_data = a2kit_get(["-f", chs, "-t", "sec", "-d", path_in])
-    a2kit_put(["-f", chs, "-t", "sec", "-d", path_out],sec_data)
+    sec_data = a2kit.get(["-f", chs, "-t", "sec", "-d", path_in])
+    a2kit.put(["-f", chs, "-t", "sec", "-d", path_out],sec_data)
 
 # This format has a reserved block at block 1.  We need to copy that too.
 # (this could also be done by copying cylinder 0, side 1, sectors 14-17)
 print("copying reserved block")
-block_data = a2kit_get(["-f", "1", "-t", "block", "-d", path_in])
-a2kit_put(["-f", "1", "-t", "block", "-d", path_out],block_data)
+block_data = a2kit.get(["-f", "1", "-t", "block", "-d", path_in])
+a2kit.put(["-f", "1", "-t", "block", "-d", path_out],block_data)
 
 # Suppose we want ED.COM on this disk.  Copy it over.
 # Obviously this means the source disk must have ED.COM.
 # Note the use of the `any` type: we are sending a file image through the pipe.
 print("copying files we want")
-ed_dot_com = a2kit_get(["-f", "ed.com", "-t", "any", "-d", str(path_in)])
-a2kit_put(["-f", "ed.com", "-t", "any", "-d", str(path_out)],ed_dot_com)
+ed_dot_com = a2kit.get(["-f", "ed.com", "-t", "any", "-d", str(path_in)])
+a2kit.put(["-f", "ed.com", "-t", "any", "-d", str(path_out)],ed_dot_com)
 ```
 
 ## Search an Image for a Pattern
@@ -129,9 +152,9 @@ Here is a simple Python script that locates multiple occurrences of a pattern wi
 The search is bounded by ranges of cylinders, heads, and sectors.'''
 
 import sys
-import subprocess
+import a2kit # front end, see above
 
-# Preliminary stuff
+# Parse command line
 if len(sys.argv)!=6:
     print("usage: python "+sys.argv[0]+" <path> <cyl beg>,<cyl end> <head beg>,<head end> <sec beg>,<sec end> <pattern>")
     print("pattern can be comma-delimited decimals or an ASCII string")
@@ -151,13 +174,10 @@ except:
 for cyl in cyl_rng:
     for head in head_rng:
         for sec in sec_rng:
-            args = ["a2kit", "get", "-f", str(cyl)+","+str(head)+","+str(sec), "-t", "sec", "-d", str(img_path)]
-            compl = subprocess.run(args,capture_output=True,text=False)
-            if compl.returncode>0:
-                print(compl.stderr)
-                exit(1)
+            args = ["-f", str(cyl)+","+str(head)+","+str(sec), "-t", "sec", "-d", str(img_path)]
+            dat = a2kit.get(args)
 
-            for i,val in enumerate(list(compl.stdout)):
+            for i,val in enumerate(list(dat)):
                 if search_pattern[matches]==val:
                     matches += 1
                 else:
@@ -174,12 +194,13 @@ for cyl in cyl_rng:
 ```python
 '''Script to change a ProDOS ordered DSK into a DOS ordered one.
 If the existing DSK is already DOS ordered there is no harm,
-but the existing DSK must contain ProDOS as far as its contents.'''
+but the existing DSK must contain ProDOS as far as its contents,
+otherwise the block-wise copying will not work properly.'''
 
 import sys
-import subprocess
+import a2kit # front end, see above
 
-# Preliminary stuff
+# Parse command line
 if len(sys.argv)!=3:
     print("usage: python "+sys.argv[0]+" <path in> <path out>")
     print("<path in> path to an existing ProDOS ordered DSK")
@@ -187,29 +208,13 @@ if len(sys.argv)!=3:
     exit(1)
 path_in = sys.argv[1]
 path_out = sys.argv[2]
-def a2kit_get(args):
-    '''run a2kit get in a subprocess and return the output'''
-    compl = subprocess.run(["a2kit","get"]+args,capture_output=True,text=False)
-    if compl.returncode>0:
-        print(compl.stderr)
-        exit(1)
-    return compl.stdout
-def a2kit_put(args,pipe_in):
-    '''run a2kit put in a subprocess with the given input'''
-    compl = subprocess.run(["a2kit","put"]+args,input=pipe_in,text=False)
-    if compl.returncode>0:
-        print(compl.stderr)
-        exit(1)
 
 # Make a blank DOS ordered DSK image containing ProDOS
 # The volume name doesn't matter as it will be overwritten by the copying
-compl = subprocess.run(["a2kit","mkdsk","-o","prodos","-t","do","-v","ANYVOL","-d",path_out])
-if compl.returncode>0:
-    print(compl.stderr)
-    exit(1)
+a2kit.cmd(["mkdsk","-o","prodos","-t","do","-v","ANYVOL","-d",path_out])
 
 # Copy all blocks (important to use blocks, not sectors, for a reordering conversion)
 for block in range(0,280):
-    block_data = a2kit_get(["-f", str(block), "-t", "block", "-d", path_in])
-    a2kit_put(["-f", str(block), "-t", "block", "-d", path_out],block_data)
+    block_data = a2kit.get(["-f", str(block), "-t", "block", "-d", path_in])
+    a2kit.put(["-f", str(block), "-t", "block", "-d", path_out],block_data)
 ```

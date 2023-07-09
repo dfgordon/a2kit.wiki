@@ -22,10 +22,12 @@ argument flag | argument value | comment
 -o | prodos | ProDOS operating system
 -o | pascal | Pascal operating system
 -o | cpm2 | CP/M v2 operating system
+-t | 2mg | wrapper for `do`, `po`, or `nib` images, see `-w` option
 -t | do | DSK, direct dump of DOS ordered sectors, already decoded
 -t | po | DSK, direct dump of ProDOS blocks, already decoded
 -t | d13 | DSK, similar to `do`, but for 13 sector disks (DOS 3.2)
 -t | imd | IMD, structured sector data, already decoded
+-t | nib | disk tracks are emulated down to the nibble level
 -t | woz1 | WOZ version 1, disk tracks are emulated down to the bit level
 -t | woz2 | WOZ version 2, more flexible version of woz1
 -k | 5.25in | 140K floppy, default
@@ -39,6 +41,9 @@ argument flag | argument value | comment
 -k | 8in-trs80 | TRS80 M2 600K floppy
 -k | 8in-nabu | Nabu 1M floppy
 -k | hdmax | 32MG logical hard disk
+-w | do | use `do` as the wrapped image (wrapper images only)
+-w | po | use `po` as the wrapped image (wrapper images only)
+-w | nib | use `nib` as the wrapped image (wrapper images only)
 -b | n/a | make disk bootable, DOS 3.x only
 
 `a2kit` will return an error if an illegal combination of arguments is attempted.
@@ -58,7 +63,7 @@ In order to make a ProDOS or Pascal disk bootable, you have to copy the necessar
 
 ## Image Formats
 
-The [WOZ format](https://applesaucefdc.com/woz/) is probably the best Apple II image type to work with, because it is widely supported, well defined, supports various metadata, and avoids all the confusion about ordering that DSK suffers from.  The advantages of DSK variants are smaller size, and the ability to readily interpret a hex dump.
+The [WOZ format](https://applesaucefdc.com/woz/) is probably the best Apple II image type to work with, because it is widely supported, well defined, supports various metadata, and allows for  realistic emulation of disk access.  The decoded image types like DSK, or 2MG wrapped DSK, might be chosen if efficiency is important.  The NIB and 2MG wrapped NIB format are provided as a matter of historical interest.
 
 Some WOZ images are reproductions of real disk tracks with proprietary formats.  Such reproductions are created using, e.g., [Applesauce](https://applesaucefdc.com/). If the file system or track layout is non-standard, most operations with `a2kit`, apart from viewing tracks, will result in `unknown format`.
 
