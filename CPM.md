@@ -2,18 +2,26 @@
 
 This addresses some features that pertain specifically to CP/M disks.
 
+## CP/M Subcommand Aliases
+
+You can use:
+
+* `dir` in place of `catalog`
+* `era` in place of `delete`
+
 ## Disk Formats
 
 The nature of CP/M is that each vendor's format has to be supported specially.  The kinds of CP/M disks that can be operated on at the file system level, as of this writing, are as follows:
 
 * Apple 5.25 inch 140K (DSK or WOZ)
-* Osborne 5.25 inch 100K SSSD (IMD)
-* Osborne 5.25 inch 200K SSDD (IMD)
-* Kaypro 5.25 inch 200K SSDD (IMD)
-* Kaypro 5.25 inch 400K DSDD (IMD)
-* Standard 8 inch 250K SSSD (IMD)
-* TRS-80-M2 8 inch 600K SSDD (IMD)
-* Nabu 8 inch 1M DSDD (IMD)
+* Amstrad 3 inch 680K SSDD (IMD or TD0)
+* Osborne 5.25 inch 100K SSSD (IMD or TD0)
+* Osborne 5.25 inch 200K SSDD (IMD or TD0)
+* Kaypro 5.25 inch 200K SSDD (IMD or TD0)
+* Kaypro 5.25 inch 400K DSDD (IMD or TD0)
+* Standard 8 inch 250K SSSD (IMD or TD0)
+* TRS-80-M2 8 inch 600K SSDD (IMD or TD0)
+* Nabu 8 inch 1M DSDD (IMD or TD0)
 
 As usual, any supported disk image can be operated on at the sector level, even if the file system is not understood.
 
@@ -27,7 +35,7 @@ a2kit get -f 9:items.txt -t txt -d cpmdisk.woz
 
 If the user number is omitted, user 0 is assumed.  Most CP/M floppies will have only user 0.
 
-You can see which files are owned by which user by using `a2kit catalog` on any CP/M disk.
+You can use `a2kit dir` to list files by user, see below.
 
 ## File Image Metadata
 
@@ -61,11 +69,21 @@ The file image is using three metadata fields: `eof`, `fs_type`, and `access`.  
 
 * `access` field - In CP/M v2, access flags are stored in the high bits of the filename extension.  Some variants also encode information in the high bits of the base name.  Therefore the `access` metadata is best represented by a direct copy of the filename and extension exactly as they occur in the directory.  This includes padding and high bits.  In the case shown above, we have a CP/M v1 file, so none of the flags are set.
 
-## Disk Catalog
+As of this writing the file image does not include timestamps, but this may change in the future.
 
-Using `a2kit catalog` on a CP/M disk will perform `DIR` for each user.  Unlike the CP/M `DIR`, this will show hidden files (in dimmed text) and will highlight read-only files in red.
+## Disk Directory
 
-As of this writing there is no way to perform an operation like `STAT *.*`; we will look to support this in a future release.
+Using `a2kit dir` on a CP/M disk will perform something like `DIR` for user 0.  Unlike the CP/M `DIR`, this will show hidden files (in dimmed text) and will highlight read-only files in red.  This will also display the label information if it exists.
+
+You can use the `-f` option to specify CP/M wildcards and command tails.  For example,
+
+`a2kit dir -d cpm.dsk -f *.com[full]`
+
+will list all the `COM` files in long format.  The supported command tails are `att`,`exclude`,`user`,`dir`,`sys`,`ro`,`rw`.  The syntax is the same as CP/M 3.  For example, to list files of users 0, 3, and 5:
+
+`a2kit dir -d cpm.dsk -f [user=(0,3,5)]`
+
+Please note that, depending on the shell, you may need to quote or escape the command tail.
 
 ## Retype and Rename
 

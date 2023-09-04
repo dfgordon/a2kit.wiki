@@ -124,10 +124,9 @@ a2kit.cmd(["mkdsk","-o","cpm2","-t","imd","-k","5.25in-kay4","-d",path_out])
 # Copy the reserved track - it is on cylinder 0, side 0.
 # Kaypro DSDD has sectors 0-9 on side 0, sectors 10-19 on side 1
 print("copying reserved track")
-for sec in range(0,10):
-    chs = "0,0," + str(sec)
-    sec_data = a2kit.get(["-f", chs, "-t", "sec", "-d", path_in])
-    a2kit.put(["-f", chs, "-t", "sec", "-d", path_out],sec_data)
+chs = "0,0,0..10"
+sec_data = a2kit.get(["-f", chs, "-t", "sec", "-d", path_in])
+a2kit.put(["-f", chs, "-t", "sec", "-d", path_out],sec_data)
 
 # This format has a reserved block at block 1.  We need to copy that too.
 # (this could also be done by copying cylinder 0, side 1, sectors 14-17)
@@ -171,6 +170,7 @@ except:
     search_pattern = list(map(ord,raw_patt))
 
 # Carry out the search
+# Exercise: make this much more efficient by using ranged access
 for cyl in cyl_rng:
     for head in head_rng:
         for sec in sec_rng:
@@ -189,32 +189,22 @@ for cyl in cyl_rng:
 
 ## Convert Image Type
 
-`a2kit` has no subcommand for image conversion, but you can easily make a script to do this.  The approach is to use `a2kit mkdsk` followed by low level copying.
+Converting an image is a matter of creating an output image and then copying the data from the input image.
 
-```python
-'''Script to change a ProDOS ordered DSK into a DOS ordered one.
-If the existing DSK is already DOS ordered there is no harm,
-but the existing DSK must contain ProDOS as far as its contents,
-otherwise the block-wise copying will not work properly.'''
+### Convert DSK to WOZ
 
-import sys
-import a2kit # front end, see above
+Note the volume name given to the new disk doesn't matter, as it will be overwritten by the low level copy.
 
-# Parse command line
-if len(sys.argv)!=3:
-    print("usage: python "+sys.argv[0]+" <path in> <path out>")
-    print("<path in> path to an existing ProDOS ordered DSK")
-    print("<path out> path to the new DOS ordered DSK")
-    exit(1)
-path_in = sys.argv[1]
-path_out = sys.argv[2]
+```shell
+a2kit mkdsk -o prodos -t woz2 -v x -d dst.woz
+a2kit get -d src.dsk -t sec -f 0..35,0,0..16 | a2kit put -d dst.woz -t sec -f 0..35,0,0..16
+```
 
-# Make a blank DOS ordered DSK image containing ProDOS
-# The volume name doesn't matter as it will be overwritten by the copying
-a2kit.cmd(["mkdsk","-o","prodos","-t","do","-v","ANYVOL","-d",path_out])
+### Convert PO to DO
 
-# Copy all blocks (important to use blocks, not sectors, for a reordering conversion)
-for block in range(0,280):
-    block_data = a2kit.get(["-f", str(block), "-t", "block", "-d", path_in])
-    a2kit.put(["-f", str(block), "-t", "block", "-d", path_out],block_data)
+For this you must use blocks, because there might be a logical volume involved.  The ordering of the source disk doesn't matter, the destination will be DOS ordered either way.
+
+```shell
+a2kit mkdsk -o prodos -t do -v x -d dst.dsk
+a2kit get -d src.dsk -t block -f 0..280 | a2kit put -d dst.dsk -t block -f 0..280
 ```

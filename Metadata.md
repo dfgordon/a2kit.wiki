@@ -189,7 +189,26 @@ Key Path | Value Type | Bytes | Access
 /imd/header | string | 29 | R
 /imd/comment | string | variable | RW
 
-As of this writing, the IMD metadata pertaining to track layout is not exposed.  If you want to see what is going on inside your IMD, try setting the log level to `info`, `debug`, or `trace`, and then `catalog` the disk image, access a sector, etc..  
+As of this writing, the IMD metadata pertaining to track layout is not exposed.  If you want to see what is going on inside your IMD, try setting the log level to `info`, `debug`, or `trace`, and then `dir` the disk image, access a sector, etc..  
+
+## TD0 Tree
+
+The exposed TD0 metadata includes the image header and the comment area.  Wide latitude is allowed in writing owing to the circumstance that the meaning of the fields is not perfectly known.
+
+Key Path | Value Type | Bytes | Access
+---------|------------|-------|-------
+/td0/header/sequence | byte | 1 | RW
+/td0/header/check_sequence | byte | 1 | RW
+/td0/header/version | byte | 1 | RW
+/td0/header/data_rate | byte | 1 | RW
+/td0/header/drive_type | byte | 1 | RW
+/td0/header/stepping | byte | 1 | RW
+/td0/header/dos_alloc_flag | byte | 1 | RW
+/td0/header/sides | byte | 1 | RW
+/td0/comment/timestamp | binary | 6 | RW
+/td0/comment/notes | string | variable | RW
+
+As of this writing, the TD0 metadata pertaining to track layout is not exposed.  If you want to see what is going on inside your TD0, try setting the log level to `info`, `debug`, or `trace`, and then `dir` the disk image, access a sector, etc..  
 
 ## WOZ v1 Tree
 

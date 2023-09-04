@@ -4,7 +4,7 @@ The Apple ][ Kit, or `a2kit`, is a command line interface (CLI), and also a [rus
 
 ## Scope
 
-This wiki applies to `a2kit` version 2.2.0.
+This wiki applies to `a2kit` version 2.3.0.
 
 ## Install
 

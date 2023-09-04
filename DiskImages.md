@@ -8,11 +8,13 @@ You can create a blank disk using the `mkdsk` subcommand:
 a2kit mkdsk -o dos33 -v 254 -t woz1 -d myblank.woz
 ```
 
-The argument `-o dos33` tells `a2kit` to create a DOS 3.3 file system, `-v 254` is the volume number, and `-t woz1` specifies the image type as WOZ version 1.  To create a 3.5 inch (800K) ProDOS disk:
+The argument `-o dos33` tells `a2kit` to create a DOS 3.3 file system, `-v 254` is the volume number, and `-t woz1` specifies the image type as WOZ version 1.  To create a 3.5 inch (800K) ProDOS disk as a logical volume:
 
 ```shell
 a2kit mkdsk -o prodos -v test.disk -t po -k 3.5in -d myblank.po
 ```
+
+There are a great many possibilities, the below table lists the possible arguments.  Not all combinations of arguments are allowed, `a2kit` will return an error if an illegal combination of arguments is attempted.
 
 argument flag | argument value | comment
 ---------------|------------|--------
@@ -22,22 +24,25 @@ argument flag | argument value | comment
 -o | prodos | ProDOS operating system
 -o | pascal | Pascal operating system
 -o | cpm2 | CP/M v2 operating system
+-o | cpm3 | CP/M v3 operating system (adds label and timestamps)
 -t | 2mg | wrapper for `do`, `po`, or `nib` images, see `-w` option
 -t | do | DSK, direct dump of DOS ordered sectors, already decoded
 -t | po | DSK, direct dump of ProDOS blocks, already decoded
 -t | d13 | DSK, similar to `do`, but for 13 sector disks (DOS 3.2)
 -t | imd | IMD, structured sector data, already decoded
 -t | nib | disk tracks are emulated down to the nibble level
+-t | td0 | TD0, structured sector data, already decoded
 -t | woz1 | WOZ version 1, disk tracks are emulated down to the bit level
 -t | woz2 | WOZ version 2, more flexible version of woz1
--k | 5.25in | 140K floppy, default
+-k | 3in-amstrad | Amstrad 184K floppy
+-k | 3.5in-ss | Apple 400K floppy
+-k | 3.5in | Apple 800K floppy
+-k | 5.25in | Apple 140K floppy, default
 -k | 5.25in-osb-sd | Osborne 100K floppy
 -k | 5.25in-osb-dd | Osborne 200K floppy
 -k | 5.25in-kayii | Kaypro 200K floppy
 -k | 5.25in-kay4 | Kaypro 400K floppy
--k | 3.5in-ss | 400K floppy
--k | 3.5in | 800K floppy
--k | 8in | 250K floppy (std CP/M)
+-k | 8in | IBM 250K floppy (std CP/M)
 -k | 8in-trs80 | TRS80 M2 600K floppy
 -k | 8in-nabu | Nabu 1M floppy
 -k | hdmax | 32MG logical hard disk
@@ -45,8 +50,6 @@ argument flag | argument value | comment
 -w | po | use `po` as the wrapped image (wrapper images only)
 -w | nib | use `nib` as the wrapped image (wrapper images only)
 -b | n/a | make disk bootable, DOS 3.x only
-
-`a2kit` will return an error if an illegal combination of arguments is attempted.
 
 ## Bootable Disks
 

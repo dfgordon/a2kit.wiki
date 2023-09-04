@@ -144,3 +144,18 @@ a2kit get -f some_local_file | a2kit put -t block -f 272 -d mydos33.dsk
 
 It is important to understand this is a blind write, there are no checks against breaking whatever file system is on the disk.
 
+## Accessing Multiple Sectors or Blocks
+
+You can access any number of sectors or blocks all at once using non-contiguous range specifications.  Apart from being a CLI convenience, this can make an enormous difference in script performance.  A non-contiguous region is specified by putting the `,,` separator between contiguous regions.  Contiguous regions are formed using the `..` separator.  As an example, suppose we want the boot tracks and directory track of a DOS disk.  We can use
+
+```shell
+a2kit get -d mydos33.dsk -t sec -f 0..4,0,0..16,,17,0,0..16
+```
+
+Remember, the single comma separates `cyl,head,sec`, while the double-comma separates contiguous regions.  Note the form `beg..end`, where `beg` is included, but `end` is not (C loop thinking).  For blocks the notation is similar.  The following would grab blocks 0,3,4,5,6,7:
+
+```shell
+a2kit get -d prodos.dsk -t block -f 0,,3..8
+```
+
+It is important to understand that this creates a pure bytestream, no information about the ordering is kept with the data.  As a result, if you pipe this data, the receiving node (probably `put`) has to use the same ordering.
