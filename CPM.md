@@ -79,7 +79,20 @@ You can use the `-f` option to specify CP/M wildcards and command tails.  For ex
 
 `a2kit dir -d cpm.dsk -f *.com[full]`
 
-will list all the `COM` files in long format.  The supported command tails are `att`,`exclude`,`user`,`dir`,`sys`,`ro`,`rw`.  The syntax is the same as CP/M 3.  For example, to list files of users 0, 3, and 5:
+will list all the `COM` files in long format.  The supported command tails are
+
+* `att` - show user attributes
+* `dir` - show directory files
+* `exclude` - do not show files matching the wildcard pattern
+* `full` - display the long directory listing
+* `nosort` - do not sort alphabetically
+* `ro` - show read only files
+* `rw` - show read/write files
+* `size` - show file sizes
+* `sys` - show system files
+* `user` - show the given users
+
+The syntax is the same as CP/M 3.  For example, to list files of users 0, 3, and 5:
 
 `a2kit dir -d cpm.dsk -f [user=(0,3,5)]`
 

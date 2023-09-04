@@ -189,7 +189,7 @@ for cyl in cyl_rng:
 
 ## Convert Image Type
 
-Converting an image is a matter of creating an output image and then copying the data from the input image.
+Converting an image is a matter of creating an output image and then copying the data from the input image.  The following are examples of a general pattern that can be applied to any two compatible images.
 
 ### Convert DSK to WOZ
 
