@@ -191,16 +191,18 @@ for cyl in cyl_rng:
 
 Converting an image is a matter of creating an output image and then copying the data from the input image.  The following are examples of a general pattern that can be applied to any two compatible images.
 
-### Convert DSK to WOZ
+### Convert DO to WOZ
 
 Note the volume name given to the new disk doesn't matter, as it will be overwritten by the low level copy.
 
 ```shell
 a2kit mkdsk -o prodos -t woz2 -v x -d dst.woz
-a2kit get -d src.dsk -t sec -f 0..35,0,0..16 | a2kit put -d dst.woz -t sec -f 0..35,0,0..16
+a2kit get -d src.do -t sec -f 0..35,0,0..16 | a2kit put -d dst.woz -t sec -f 0..35,0,0..16
 ```
 
-### Convert PO to DO
+When copying by sector, avoid images where order is variable (DO is fine, DSK may not be).
+
+### Convert Unknown DSK to DSK with Definite Order
 
 For this you must use blocks, because there might be a logical volume involved.  The ordering of the source disk doesn't matter, the destination will be DOS ordered either way.
 
