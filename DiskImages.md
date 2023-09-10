@@ -70,7 +70,7 @@ The [WOZ format](https://applesaucefdc.com/woz/) is probably the best Apple II i
 
 Some WOZ images are reproductions of real disk tracks with proprietary formats.  Such reproductions are created using, e.g., [Applesauce](https://applesaucefdc.com/). If the file system or track layout is non-standard, most operations with `a2kit`, apart from viewing tracks, will result in `unknown format`.
 
-The IMD format is not ordinarily associated with Apple disk images.  It is included because there are a lot of non-Apple CP/M disks in this format.  The user may want to move files between the non-Apple and Apple CP/M disks.
+The IMD and TD0 formats originate from [ImageDisk](http://dunfield.classiccmp.org/img/) and Teledisk, respectively.  These formats can be used for non-Apple CP/M work.
 
 ## Modifying Files
 

@@ -158,4 +158,10 @@ Remember, the single comma separates `cyl,head,sec`, while the double-comma sepa
 a2kit get -d prodos.dsk -t block -f 0,,3..8
 ```
 
-It is important to understand that this creates a pure bytestream, no information about the ordering is kept with the data.  As a result, if you pipe this data, the receiving node (probably `put`) has to use the same ordering.
+## Troubleshooting
+
+* Don't confuse physical sectors with logical sectors.  Logical sectors are never referenced except through blocks.  See above for how DOS blocks are defined.
+* Sector access is not allowed for logical volumes, such as PO images.
+* CP/M reserved tracks are only accessible by sector.  The user area is accessible by either sector or block.
+* Do not use sector access on a DSK unless it is known to be DOS ordered.
+* If you pipe the result of a multi-sector or multi-block `get`, the receiving node (probably `put`) must use the same range specification.  N.b. a range mismatch that happens to match in size will fail silently.

@@ -193,7 +193,7 @@ Converting an image is a matter of creating an output image and then copying the
 
 ### Convert DO to WOZ
 
-Note the volume name given to the new disk doesn't matter, as it will be overwritten by the low level copy.
+Note the file system and volume name of the destination don't matter, as everything is overwritten by the copy.
 
 ```shell
 a2kit mkdsk -o prodos -t woz2 -v x -d dst.woz

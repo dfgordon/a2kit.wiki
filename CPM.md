@@ -14,7 +14,7 @@ You can use:
 The nature of CP/M is that each vendor's format has to be supported specially.  The kinds of CP/M disks that can be operated on at the file system level, as of this writing, are as follows:
 
 * Apple 5.25 inch 140K (DSK or WOZ)
-* Amstrad 3 inch 680K SSDD (IMD or TD0)
+* Amstrad 3 inch 184K SSDD (IMD or TD0)
 * Osborne 5.25 inch 100K SSSD (IMD or TD0)
 * Osborne 5.25 inch 200K SSDD (IMD or TD0)
 * Kaypro 5.25 inch 200K SSDD (IMD or TD0)
