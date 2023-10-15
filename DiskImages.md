@@ -26,18 +26,28 @@ argument flag | argument value | comment
 -o | cpm2 | CP/M v2 operating system
 -o | cpm3 | CP/M v3 operating system (adds label and timestamps)
 -t | 2mg | wrapper for `do`, `po`, or `nib` images, see `-w` option
--t | do | DSK, direct dump of DOS ordered sectors, already decoded
--t | po | DSK, direct dump of ProDOS blocks, already decoded
--t | d13 | DSK, similar to `do`, but for 13 sector disks (DOS 3.2)
--t | imd | IMD, structured sector data, already decoded
+-t | do | DSK/DO, direct dump of DOS ordered sectors, already decoded
+-t | po | DSK/PO, direct dump of ProDOS blocks, already decoded
+-t | d13 | similar to `do`, but for 13 sector disks (DOS 3.2)
+-t | imd | structured sector data, already decoded
+-t | img | DSK/IMG/IMA, direct dump of FAT sectors, already decoded
 -t | nib | disk tracks are emulated down to the nibble level
--t | td0 | TD0, structured sector data, already decoded
+-t | td0 | structured sector data, already decoded
 -t | woz1 | WOZ version 1, disk tracks are emulated down to the bit level
 -t | woz2 | WOZ version 2, more flexible version of woz1
 -k | 3in-amstrad | Amstrad 184K floppy
 -k | 3.5in-ss | Apple 400K floppy
 -k | 3.5in | Apple 800K floppy
+-k | 3.5in-ibm-720 | IBM 720K (MS-DOS)
+-k | 3.5in-ibm-1440 | IBM 1440K (MS-DOS)
+-k | 3.5in-ibm-2880 | IBM 2880K (MS-DOS, rare)
 -k | 5.25in | Apple 140K floppy, default
+-k | 5.25in-ibm-ssdd8 | IBM 160K (MS-DOS)
+-k | 5.25in-ibm-ssdd9 | IBM 180K (MS-DOS)
+-k | 5.25in-ibm-dsdd8 | IBM 320K (MS-DOS)
+-k | 5.25in-ibm-dsdd9 | IBM 360K (MS-DOS)
+-k | 5.25in-ibm-dsqd | IBM 640K (MS-DOS)
+-k | 5.25in-ibm-dshd | IBM 1200K (MS-DOS)
 -k | 5.25in-osb-sd | Osborne 100K floppy
 -k | 5.25in-osb-dd | Osborne 200K floppy
 -k | 5.25in-kayii | Kaypro 200K floppy
@@ -62,7 +72,7 @@ a2kit get -f hello.bas | a2kit tokenize -t atxt -a 2049 | a2kit put -f hello -t 
 
 The second line copies a greeting program - assumed to be in the working directory - to the disk image, with the filename `HELLO`.  The DOS tracks assume this greeting program exists.
 
-In order to make a ProDOS or Pascal disk bootable, you have to copy the necessary files from an existing disk image, see [Copying Files](#copying-files).  For CP/M you would have to copy the reserved tracks ([sector by sector](LowLevel#sector-operations)), along with reserved blocks ([block by block](LowLevel#block-operations)), if any.
+In order to make a ProDOS or Pascal disk bootable, you have to copy the necessary files from an existing disk image, see [Copying Files](#copying-files).  For CP/M you would have to copy the reserved tracks ([sector by sector](LowLevel#sector-operations)), along with reserved blocks ([block by block](LowLevel#block-operations)), if any.  For FAT disks (e.g. MS-DOS), reserved sector(s) and boot files must be copied.
 
 ## Image Formats
 
@@ -70,7 +80,7 @@ The [WOZ format](https://applesaucefdc.com/woz/) is probably the best Apple II i
 
 Some WOZ images are reproductions of real disk tracks with proprietary formats.  Such reproductions are created using, e.g., [Applesauce](https://applesaucefdc.com/). If the file system or track layout is non-standard, most operations with `a2kit`, apart from viewing tracks, will result in `unknown format`.
 
-The IMD and TD0 formats originate from [ImageDisk](http://dunfield.classiccmp.org/img/) and Teledisk, respectively.  These formats can be used for non-Apple CP/M work.
+The IMD and TD0 formats originate from [ImageDisk](http://dunfield.classiccmp.org/img/) and Teledisk, respectively.  These formats can be used for CP/M and FAT file systems.  The IMG format can also be used for FAT disks.
 
 ## Modifying Files
 
@@ -109,11 +119,25 @@ You can display the catalog of a disk using the `catalog` subcommand:
 a2kit catalog -d mydisk.dsk
 ```
 
-In the case of ProDOS, you can optionally specify a subdirectory to catalog:
+You can optionally specify a subdirectory:
 
 ```shell
-a2kit catalog -f subir1/subdir2 -d mydisk.dsk
+a2kit catalog -d mydisk.dsk -f subir1/subdir2
 ```
+
+For CP/M you can use wildcards and command tails:
+
+```shell
+a2kit dir -d mydisk.td0 -f '*.com[exclude]'
+```
+
+For FAT (e.g. MS-DOS) you can use wildcards and/or the `/w` switch:
+
+```shell
+a2kit dir -d mydisk.imd -f 'subdir1/subdir2/*.txt /w'
+```
+
+N.b. only the forward slash is accepted, never the backslash.
 
 ## Getting Files
 
@@ -203,3 +227,7 @@ N.b. this has the consequence that the file cannot be readily accessed through d
 ## ProDOS Paths
 
 The path into a ProDOS disk image should be formed according to ProDOS rules.  The prefix is always set to the first volume name found on the disk image.  You can also give a full path that includes a volume name explicitly.
+
+## MS-DOS Paths
+
+The path into a FAT disk image is formed using the forward slash and omitting the drive specification.  The working directory is always the root directory.  You can include or omit the leading forward slash as desired.  The volume label is never part of the path.

@@ -160,8 +160,9 @@ a2kit get -d prodos.dsk -t block -f 0,,3..8
 
 ## Troubleshooting
 
-* Don't confuse physical sectors with logical sectors.  Logical sectors are never referenced except through blocks.  See above for how DOS blocks are defined.
+* Don't confuse physical sectors with logical sectors.  Logical sectors are never referenced except through blocks.  See above for how Apple DOS blocks are defined.
 * Sector access is not allowed for logical volumes, such as PO images.
 * CP/M reserved tracks are only accessible by sector.  The user area is accessible by either sector or block.
-* Do not use sector access on a DSK unless it is known to be DOS ordered.
+* For FAT disks, the reserved, FAT, and root directory regions are only accessible by sector.  The data region is accessible by either sector or block.
+* Do not use sector access on an Apple DSK unless it is known to be DOS ordered.
 * If you pipe the result of a multi-sector or multi-block `get`, the receiving node (probably `put`) must use the same range specification.  N.b. a range mismatch that happens to match in size will fail silently.
