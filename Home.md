@@ -4,7 +4,7 @@ The `a2kit` package consists of a command line interface (CLI), and a [rust](htt
 
 ## Scope
 
-This wiki applies to `a2kit` version 2.4.0.
+This wiki applies to `a2kit` version 2.5.0.
 
 ## Install
 
@@ -34,7 +34,7 @@ a2kit mkdsk --help
 
 ## General Principle
 
-The CLI is intended to be used with shell pipelines.  The `a2kit` command takes as its first argument one of several subcommands, such as `get`, `put`, `tokenize`, etc..  Each subcommand is designed to be serviceable either as a node in a pipeline, or as a stand-alone console interaction.  As an example, if one types
+The CLI is designed to be useful either as a back-end or stand-alone application.  The `a2kit` command takes as its first argument one of several subcommands, such as `get`, `put`, `tokenize`, etc..  Each subcommand is designed to be serviceable either as a node in a pipeline, or as a stand-alone console interaction.  As an example, if one types
 
 ```shell
 a2kit get -f hello -t atok -d hello.dsk

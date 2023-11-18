@@ -82,6 +82,10 @@ Some WOZ images are reproductions of real disk tracks with proprietary formats. 
 
 The IMD and TD0 formats originate from [ImageDisk](http://dunfield.classiccmp.org/img/) and Teledisk, respectively.  These formats can be used for CP/M and FAT file systems.  The IMG format can also be used for FAT disks.
 
+## Converting Images
+
+There is no sub-command for this, but it can be done in two easy steps.  See [Examples](Examples).
+
 ## Modifying Files
 
 You cannot overwrite a file except by deleting and re-saving.  You can modify files as follows.
@@ -111,9 +115,9 @@ a2kit lock -f path/to/file -d mydisk.woz
 a2kit unlock -f path/to/file -d mydisk.woz
 ```
 
-## Directory Listing
+## Authentic Style Directory
 
-You can display the catalog of a disk using the `catalog` subcommand:
+The `catalog` subcommand (aliases: `dir`, `ls`) is designed to closely reproduce the given file system's directory display:
 
 ```shell
 a2kit catalog -d mydisk.dsk
@@ -138,6 +142,24 @@ a2kit dir -d mydisk.imd -f 'subdir1/subdir2/*.txt /w'
 ```
 
 N.b. only the forward slash is accepted, never the backslash.
+
+## Directory Tree
+
+If you need to get the whole directory tree for processing use the `tree` subcommand:
+
+```shell
+a2kit tree -d mydisk.td0 --meta
+```
+
+This will output a JSON string containing the full directory information, including metadata (timestamps, access flags, etc.).  This can be a very long string.  You can omit the `--meta` flag to get something more compact:
+
+```shell
+a2kit tree -d mydisk.td0
+```
+
+The JSON object's subdirectories will have the `files` key between them.  The reason for this is that every node can have the `meta` key - we need to know if you want the files or the metadata.  So the tree path to some metadata will look like `files/subdir1/files/subdir2/files/somefile.txt/meta`, where path notation has been used.  A non-directory node will have no `files` key.  An empty `files` key means an empty directory.
+
+The particular keys in the `meta` object depend on the file system.
 
 ## Getting Files
 
@@ -171,6 +193,10 @@ See the [low level](LowLevel) page for more on file images.
 
 Note that `get` is always the start of the pipeline, barring input redirection.
 
+## Getting Many Files
+
+See [Examples](Examples) for a script that does this in a way that should suit most users.
+
 ## Putting Files
 
 You can store a file in a disk image using the `put` subcommand.  It works analogously to `get`:
@@ -182,6 +208,10 @@ a2kit put -f subdir/binary1 -t bin -a 768 -d localdir/localfile.dsk
 Note that the load address argument `-a` is needed for binary files.  This is an example of an option that may or may not be needed depending on the file type.
 
 Note that `put` is always the end of the pipeline.
+
+## Putting Many Files
+
+Generally you will develop a script to do this in some way that suits your own purposes. See [Examples](Examples).
 
 ## Copying Files
 
