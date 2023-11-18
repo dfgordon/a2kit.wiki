@@ -25,6 +25,7 @@ argument flag | argument value | comment
 -o | pascal | Pascal operating system
 -o | cpm2 | CP/M v2 operating system
 -o | cpm3 | CP/M v3 operating system (adds label and timestamps)
+-o | fat | FAT file system (notably MS-DOS)
 -t | 2mg | wrapper for `do`, `po`, or `nib` images, see `-w` option
 -t | do | DSK/DO, direct dump of DOS ordered sectors, already decoded
 -t | po | DSK/PO, direct dump of ProDOS blocks, already decoded
@@ -221,8 +222,14 @@ To copy files pipe the result of `get` into `put`.  The main issue is whether to
 # copy any kind of file between disk images with the same file system
 a2kit get -f sparse.file -t any -d prodos_disk.woz | a2kit put -f sparse.file -t any -d prodos_disk.dsk
 ```
+It is useful to realize you can save a file image to be restored at a later date:
 
-Thanks to the file image representation, this pattern also works with local files.
+```shell
+# save some file image for future use
+a2kit get -f sparse.file -t any -d prodos_disk.woz > sparse.file.json
+# come back a long time later and restore it to some other disk
+a2kit put -f sparse.file -t any -d other_disk.woz < sparse.file.json
+```
 
 If you are moving files between disk images with disparate file systems, the `any` type cannot be used.  Instead use a high level file type, e.g.
 
