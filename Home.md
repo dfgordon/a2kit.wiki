@@ -4,7 +4,7 @@ The `a2kit` package consists of a command line interface (CLI), and a [rust](htt
 
 ## Scope
 
-This wiki applies to `a2kit` version 2.5.0.
+This wiki applies to `a2kit` version 2.6.0.
 
 ## Install
 

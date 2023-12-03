@@ -296,12 +296,11 @@ def pipe(args,pipe_in):
     '''run a2kit with piped input and output, subcommand is first arg'''
     compl = subprocess.run(["a2kit"]+args,input=pipe_in,capture_output=True,text=False)
     if compl.returncode>0:
-        print(compl.stderr)
-        exit(1)
-    return compl.stdout
+        return None,compl.stderr
+    return compl.stdout,None
 
 # check dependencies
-if tuple(map(int,platform.python_version_tuple())) < (1,8,0):
+if tuple(map(int,platform.python_version_tuple())) < (3,8,0):
     print("requires python 3.8")
     exit(1)
 if tuple(map(int,get(["-V"],txt=True).split()[1].split('.'))) < (2,5,0):
@@ -316,6 +315,7 @@ if len(sys.argv)!=3:
     exit(1)
 dimg = sys.argv[1]
 target = pathlib.Path(sys.argv[2])
+failures = []
 
 # verify target directory is empty
 os.makedirs(target,exist_ok=True)
@@ -345,7 +345,7 @@ def filter_file(name,meta):
 # function to get and transform data from a file,
 # using the typ_map to decide on the transformation.
 # will get records if prodos random access text.
-def get_data(node,fullpath):
+def get_data(node,fullpath,failures):
     try:
         typ = typ_map[(file_system,node["meta"]["type"].lower())]
     except KeyError:
@@ -359,31 +359,44 @@ def get_data(node,fullpath):
         return (fullpath+ext,records)
     tokens = get(["get","-d",dimg,"-t",typ,"-f",dimg_path(fullpath)])
     if typ=="itok" or typ=="atok":
-        return (fullpath+ext,pipe(["detokenize","-t",typ],tokens))
+        out,err = pipe(["detokenize","-t",typ],tokens)
+        if err!=None:
+            failures += [str(fullpath)+": "+str(err)]
+            return (fullpath+ext,None)
+        return (fullpath+ext,out)
     else:
         return (fullpath+ext,tokens)
 
 # recursive function to get all files in a subdirectory
-def get_all(path,subdir):
+def get_all(path,subdir,failures):
     ans = []
     for name,node in subdir["files"].items():
         if "files" not in node:
             # this is a file
             if filter_file(name,node["meta"]):
                 print("getting",path+name)
-                ans += [get_data(node,path+name)]
+                ans += [get_data(node,path+name,failures)]
         else:
             # this is a subdirectory
-            ans += get_all(path+name + "/",node)
+            ans += get_all(path+name + "/",node,failures)
     return ans
 
 # build all the data
-file_list = get_all("",tree)
+file_list = get_all("",tree,failures)
 
 # save to host file system
+print("saving all files to host...")
 for (img_path,data) in file_list:
-    host_path = target / pathlib.Path(img_path)
-    os.makedirs(host_path.parent,exist_ok=True)
-    with open(host_path,'b+w') as f:
-        f.write(data)
+    if data!=None:
+        host_path = target / pathlib.Path(img_path)
+        os.makedirs(host_path.parent,exist_ok=True)
+        with open(host_path,'b+w') as f:
+            f.write(data)
+
+if len(failures)>0:
+    print()
+    print("ERROR REPORT")
+    print("------------")
+    for err in failures:
+        print(err)
 ```

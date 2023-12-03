@@ -206,9 +206,7 @@ You can store a file in a disk image using the `put` subcommand.  It works analo
 a2kit put -f subdir/binary1 -t bin -a 768 -d localdir/localfile.dsk
 ```
 
-Note that the load address argument `-a` is needed for binary files.  This is an example of an option that may or may not be needed depending on the file type.
-
-Note that `put` is always the end of the pipeline.
+The load address option (`-a`) is needed for Apple binaries (non-Apple can set to 0).  Note that `put` is always the end of the pipeline.
 
 ## Putting Many Files
 
@@ -250,6 +248,9 @@ a2kit mkdir -f path/to/subdir -d mydisk.dsk
 
 The parent directories must already exist.
 
+## Piping Disk Images
+
+Some subcommands that read a disk image can accept it from either a file (`-d` option) or an input pipe.  The subcommand will examine the provided options and the state of the pipe to decide where to get the disk image.
 
 ## Non-standard Filenames
 
