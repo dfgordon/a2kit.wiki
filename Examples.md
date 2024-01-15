@@ -39,25 +39,33 @@ Here is a Windows PowerShell script that deploys BASIC and assembly language fil
 ```ps1
 # Windows PowerShell script deploying files to a disk image.
 # This would be run from the local project directory.
+# PS 7.4 doesn't need native wrappers anymore...hooray!
+# (following is a directive)
+
+#Requires -Version 7.4
 
 # Suppose we have a logical hard drive we are mounting in the emulator:
 Set-Variable dimg ($env:USERPROFILE + "\OneDrive\path\to\DISKS\emulatorHD.po")
-# Setup paths to the files within the disk image:
-Set-Variable f1 "path/to/project/my.assembly.s"
-Set-Variable f2 "path/to/project/my.basic"
-# There is no overwriting in a2kit, so delete first.
-# If the files do not exist we can keep going with no harm, despite the error messages.
-a2kit delete -d $dimg -f $f1
-a2kit delete -d $dimg -f $f2
-# The second pipe transports binary, so this will need to be wrapped in a native shell.
-# This is easiest if we put the pipelines into some strings.
-Set-Variable cmd1 ('a2kit get -f my.assembly.s | a2kit tokenize -t mtxt | a2kit put -d "' + $dimg + '" -f ' + $f1 + ' -t mtok')
-Set-Variable cmd2 ('a2kit get -f my.basic.bas | a2kit tokenize -a 2049 -t atxt | a2kit put -d "' + $dimg + '" -f ' + $f2 + ' -t atok')
-cmd /c $cmd1
-cmd /c $cmd2
+# Setup lists of files we want to move
+Set-Variable prodosPath "programming/merlin/myproject/"
+Set-Variable asmFiles @("myasm.s","mymacs.s","mymod.s")
+Set-Variable basicFiles @("mymain","myutil")
+# Loop over the files and move them.
+# N.b. we must delete first (overwriting is never allowed).
+# If files do not yet exist there is no harm.
+foreach ($f in $asmFiles) {
+    a2kit delete -d $dimg -f ($prodosPath + $f)
+    a2kit get -f $f | a2kit tokenize -t mtxt | a2kit put -d $dimg -f ($prodosPath + $f) -t mtok
+}
+foreach ($f in $basicFiles) {
+    a2kit delete -d $dimg -f ($prodosPath + $f)
+    a2kit get -f ($f + ".bas") | a2kit tokenize -a 2049 -t atxt | a2kit put -d $dimg -f ($prodosPath + $f) -t atok
+}
 # Catalog the project directory so we can see if it looks alright
-a2kit catalog -d $dimg -f path/to/project
+a2kit catalog -d $dimg -f $prodosPath
 ```
+
+If you wanted to cross-assemble you would replace the Merlin tokenization step with the cross-assembler, then `a2kit put` with `-t bin`.
 
 ## Python Front End
 
@@ -211,9 +219,13 @@ a2kit mkdsk -o prodos -t do -v x -d dst.dsk
 a2kit get -d src.dsk -t block -f 0..280 | a2kit put -d dst.dsk -t block -f 0..280
 ```
 
-## Get All Files
+What is going on under the hood is that by using blocks, we force `a2kit` to solve the file system, which in turn lets us figure out the ordering.
 
-This example should be useful as is.  The front-end is embedded, so you only need the CLI to use it.
+## Just get the files!
+
+If you want something that extracts files with minimal user input, try this script, all it needs is a source and destination.  Front end is built-in.
+
+Having said that, extracting files from a retro disk image involves a lot of subtle choices.  The raw CLI forces you to think it through.  The below script does allow for some customization if you feel like digging deeper.
 
 ```python
 '''Easily extract files from a variety of retro disk images.

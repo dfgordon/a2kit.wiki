@@ -4,7 +4,7 @@ The `a2kit` package consists of a command line interface (CLI), and a [rust](htt
 
 ## Scope
 
-This wiki applies to `a2kit` version 2.6.0.
+This wiki applies to `a2kit` version 2.7.0.
 
 ## Install
 
@@ -65,8 +65,4 @@ a2kit tokenize -t atxt -a 2049 < prog.bas
 
 ## PowerShell Caveat
 
-PowerShell uses an object pipeline, which tends to mangle raw binary.  As of this writing, native shell commands that pass raw binary, such as `a2kit`, have to be wrapped in a native shell.  For example, from Windows PowerShell you must do this:
-
-```shell
-cmd /c 'a2kit get -f prog.bas | a2kit tokenize -t atxt -a 2049'
-```
+If you want to use PowerShell, please use version 7.4 or higher.  This allows raw binary to flow through the pipeline unmolested.

@@ -1,6 +1,8 @@
 # Metadata Access
 
-This deals with facilities for manipulating disk image metadata
+This deals with facilities for manipulating disk image metadata.
+
+If you are looking for metadata pertaining to track layout or file system structure, see also [LowLevel](LowLevel).
 
 ## Disk Image Metadata
 
@@ -36,7 +38,7 @@ This will also be in the form of a JSON string, and will contain all the keys th
 
 ## Direct Entry
 
-You can `put` the metadata directly, although the notation can get unwieldy.  How you escape the JSON depends on the shell.  As an example
+You can `put` the metadata directly, although the notation can get unwieldy.  Details depend on the shell.  As an example
 
 ```ps1
 '{"2mg": {"comment": "Space Attack, by John Doe"}}' | a2kit put -d space_attack.2mg -t meta
@@ -189,7 +191,7 @@ Key Path | Value Type | Bytes | Access
 /imd/header | string | 29 | R
 /imd/comment | string | variable | RW
 
-As of this writing, the IMD metadata pertaining to track layout is not exposed.  If you want to see what is going on inside your IMD, try setting the log level to `info`, `debug`, or `trace`, and then `dir` the disk image, access a sector, etc..  
+IMD images contain information about the track layout that is not exposed by `get`.  Instead it is exposed by `geometry`, see [LowLevel](LowLevel). 
 
 ## TD0 Tree
 
@@ -208,7 +210,7 @@ Key Path | Value Type | Bytes | Access
 /td0/comment/timestamp | binary | 6 | RW
 /td0/comment/notes | string | variable | RW
 
-As of this writing, the TD0 metadata pertaining to track layout is not exposed.  If you want to see what is going on inside your TD0, try setting the log level to `info`, `debug`, or `trace`, and then `dir` the disk image, access a sector, etc..  
+TD0 images contain information about the track layout that is not exposed by `get`.  Instead it is exposed by `geometry`, see [LowLevel](LowLevel). 
 
 ## WOZ v1 Tree
 

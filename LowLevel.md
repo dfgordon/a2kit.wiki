@@ -2,6 +2,26 @@
 
 This deals with low level disk operations and associated types.
 
+## Disk Solutions
+
+You can retrieve information about the disk geometry using the `geometry` subcommand:
+
+```shell
+a2kit geometry -d mydisk.imd
+```
+
+This will produce a JSON string with two keys, `package` and `tracks`.  The `package` value is a string with the nominal disk diameter, such as `"5.25"`.  The `tracks` value is a list of track objects, each containing `cylinder`, `head`, `flux_code`, `nibble_code`, and `chs_map`.  The `cylinder` and `head` generally correspond to a geometric ordering, such as outer to inner.  The `chs_map` is the soft-sector address of each sector on the track, or the "geometric address" if the former is not applicable.
+
+For some image types, like IMD, the `geometry` subcommand should always succeed.  For others, like WOZ, the disk geometry cannot always be solved, e.g., there could be a proprietary soft-sectoring scheme.  In such cases `a2kit` will return an error.
+
+Information about the file system on a disk image is retrieved using the `stat` subcommand:
+
+```shell
+a2kit stat -d mydisk.imd
+```
+
+The produces a JSON string with standard keys `fs_name`, `label`, `users`, `block_size`, `block_beg`, `block_end`, and `free_blocks`.  There is also a `raw` key whose value is either `null` or a further object dependent on the file system.  For CP/M this will be the disk parameter block (DPB).  For FAT file systems this will be the BIOS parameter block (BPB).  This can return an error in cases where a proprietary, or unsupported, file system is on the disk.
+
 ## File Images and the `any` Type
 
 File images are a way of abstracting any file that could exist on the file systems that `a2kit` handles, including sparse files. When you want to specify that an item is a file image you use the `any` type. As an example, suppose we have a binary file named `thechip` containing the 4 byte sequence 6,5,0, and 2.  We can `get` the `any` representation using
