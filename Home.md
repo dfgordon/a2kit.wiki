@@ -8,15 +8,16 @@ This wiki applies to `a2kit` version 2.7.0.
 
 ## Install
 
-If you want to use the CLI, and prefer to simply download an executable, visit the [release page](https://github.com/dfgordon/a2kit/releases).
+* Command Line Interface (CLI)
+  - Option 1: download an executable.  Visit the [release page](https://github.com/dfgordon/a2kit/releases).
+  - Option 2: use a package manager.  You will need the rust toolchain, see [rustup](https://rust-lang.github.io/rustup/index.html).  There also needs to be a C compiler in a standard location.  Once the toolchain is installed, the CLI is installed by typing `cargo install a2kit`.
+  - Completions (optional): look for the `completions` directory in the release package (this is not installed with `cargo`).  See the README therein.
 
-If you want to use a package manager, you will need the rust toolchain, see [rustup](https://rust-lang.github.io/rustup/index.html).  Once the toolchain is installed, the CLI is installed by typing
+* Rust Library
+  - If you want to use `a2kit` as a library, edit your `Cargo.toml` to include `a2kit` under `[dependencies]`.
 
-```shell
-cargo install a2kit
-```
-
-If you want to use `a2kit` as a library, edit your `Cargo.toml` to include `a2kit` under `[dependencies]`.
+* Scripting
+  - For scripting you only need the CLI.  It is designed to be serviceable as a subprocess.
 
 ## Using CLI Help
 
