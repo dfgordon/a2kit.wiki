@@ -1,6 +1,6 @@
 # High Level File Types
 
-The following are the high level file types defined by `a2kit`.  Applicability to specific file systems is noted at the end of each section.
+The following are the high level file types defined by `a2kit`.  Specifying one type or the other can affect how the data is packed in the allocation blocks and/or how the data is encoded.  Applicability to specific file systems is noted at the end of each section.
 
 ## Raw Files
 
@@ -12,13 +12,15 @@ The `raw` type works with any file system.
 
 ## Binary Files
 
-The `a2kit` type code for a binary file is `bin`.  When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the load address is discarded.  As a result the load address has to be specified anew for each node in the pipeline.  You can pass the full information about a file through the pipeline using the `any` type, see the [low level](LowLevel) page.
+The `a2kit` type code for a binary file is `bin`.
 
-The `bin` type works with any file system.  You can set the load address to zero for file systems that don't use it.
+Some file systems define a load-address.  When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the load-address is discarded.  As a result, for some file systems, the load-address has to be specified anew for each node in the pipeline.  You can pass the full information about a file through the pipeline using the `any` type, see the [low level](LowLevel) page.
+
+The `bin` type works with any file system.
 
 ## Raw vs. Binary
 
-While `bin` and `raw` both work with binary data, they differ in how metadata is handled.  Refer to the following table for the various distinctions.
+While `bin` and `raw` both work with binary data, the packing strategy is different.  Refer to the following table for the various distinctions.
 
 Property | raw | bin
 ---------|-----|----
@@ -47,13 +49,13 @@ Applesoft and Integer BASIC are specific to DOS and ProDOS.
 
 ## Assembly Language Files
 
-`a2kit` has facilities for working with Merlin assembly language source files.  While these are essentially text files, they are encoded in a special way.  To keep the procedures similar to those for BASIC, we refer to the encoding on a disk image as "tokenized."  The `a2kit` type codes are as follows:
+Some assembly language source files, notably Merlin, are "tokenized" in the sense that they are not simple ASCII.  The `a2kit` type codes are as follows:
 
-Assembly | format | type code
+Assembler | format | type code
 ------|--------|----------
 Merlin | local source | mtxt
 Merlin | disk image source | mtok
-any | assembled executable | bin
+Merlin | assembled executable | bin
 
 Just as with BASIC program files, `a2kit` will not automatically "tokenize" local source files or "detokenize" source files taken from a disk image.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages) for examples.
 

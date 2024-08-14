@@ -116,7 +116,9 @@ a2kit lock -f path/to/file -d mydisk.woz
 a2kit unlock -f path/to/file -d mydisk.woz
 ```
 
-## Authentic Style Directory
+## Disk Directory
+
+### Authentic Style Directory
 
 The `catalog` subcommand (aliases: `dir`, `ls`) is designed to closely reproduce the given file system's directory display:
 
@@ -144,7 +146,15 @@ a2kit dir -d mydisk.imd -f 'subdir1/subdir2/*.txt /w'
 
 N.b. only the forward slash is accepted, never the backslash.
 
-## Directory Tree
+### Generic Style Directory
+
+If you want a disk directory in a standard, easy to parse format, use the `--generic` option:
+
+```shell
+a2kit dir -d mydisk.woz --generic
+```
+
+### Directory Tree
 
 If you need to get the whole directory tree for processing use the `tree` subcommand:
 
@@ -152,17 +162,17 @@ If you need to get the whole directory tree for processing use the `tree` subcom
 a2kit tree -d mydisk.td0 --meta
 ```
 
-This will output a JSON string containing the full directory information, including metadata (timestamps, access flags, etc.).  This can be a very long string.  You can omit the `--meta` flag to get something more compact:
+This will output a JSON string containing the full directory information, including metadata (timestamps, access flags, etc.).  This can be a very long string.  You can omit the `--meta` flag to get something more compact, and/or add the `--indent` option for human readable output:
 
 ```shell
-a2kit tree -d mydisk.td0
+a2kit tree -d mydisk.td0 --indent 2
 ```
 
 The JSON object's subdirectories will have the `files` key between them.  The reason for this is that every node can have the `meta` key - we need to know if you want the files or the metadata.  So the tree path to some metadata will look like `files/subdir1/files/subdir2/files/somefile.txt/meta`, where path notation has been used.  A non-directory node will have no `files` key.  An empty `files` key means an empty directory.
 
 The particular keys in the `meta` object depend on the file system.
 
-## Getting Files
+## Getting Single Files
 
 You can get file data from a disk image using the `get` subcommand:
 
@@ -194,11 +204,7 @@ See the [low level](LowLevel) page for more on file images.
 
 Note that `get` is always the start of the pipeline, barring input redirection.
 
-## Getting Many Files
-
-See [Examples](Examples) for a script that does this in a way that should suit most users.
-
-## Putting Files
+## Putting Single Files
 
 You can store a file in a disk image using the `put` subcommand.  It works analogously to `get`:
 
@@ -206,13 +212,9 @@ You can store a file in a disk image using the `put` subcommand.  It works analo
 a2kit put -f subdir/binary1 -t bin -a 768 -d localdir/localfile.dsk
 ```
 
-The load address option (`-a`) is needed for Apple binaries (non-Apple can set to 0).  Note that `put` is always the end of the pipeline.
+The load address option (`-a`) is needed for Apple binaries.  Note that `put` is always the end of the pipeline.
 
-## Putting Many Files
-
-Generally you will develop a script to do this in some way that suits your own purposes. See [Examples](Examples).
-
-## Copying Files
+## Copying Single Files
 
 To copy files pipe the result of `get` into `put`.  The main issue is whether to use the `any` type, or one of the more specific high level types.  If you are moving the file between disk images where the file systems are the same (e.g. both are DOS, both are ProDOS, etc.), the `any` type is the most fool-proof, because it will preserve sparse file structure and metadata.  Here is an example:
 
@@ -237,6 +239,70 @@ a2kit get -f file1 -t txt -d dos33_disk.dsk | a2kit put -f file1 -t txt -d prodo
 ```
 
 The caveat is that these types assume a standard storage pattern, i.e., they assume that *only* random access text files can be sparse.
+
+## Efficiently Processing Many Files
+
+Looping over single file operations is inefficient, because the disk has to be solved and buffered on each iteration.  The way to efficiently process many files is to gather bundles of file images with `mget` or save them using `mput`.
+
+### Getting Many Files
+
+You can get any number of file images at once using `mget`.  The list of paths are piped in:
+
+```ps1
+# using a PowerShell string literal
+'["ed.com","type.com"]' | a2kit mget -d mycpm.td0
+```
+
+You can use `glob` to create a list of paths, and pipe it into `mget`:
+
+```shell
+# with some shells the glob has to be quoted
+a2kit glob -d mycpm.td0 -f "*.com" | a2kit mget -d mycpm.td0
+```
+
+The output of `mget` is a JSON list of file images.  In order to do something with it you will often need to write a script.  Languages like Python make it quite simple to parse a JSON string.  You can unpack the data from a single file image using `unpack`, e.g.:
+
+```shell
+a2kit get -f some_fimg.json | a2kit unpack -t txt
+```
+
+### Putting Many Files
+
+You can put many files using `mput`, which expects a list of file images to be piped in.  The main caveat is that for hierarchical file systems, the destination directory is controlled by the data in the file image itself, unless you explicitly override it.  For example, if you try
+
+```shell
+a2kit glob -d disk.po -f "**" | a2kit mget -d disk.po | a2kit mput -d otherdisk.po
+```
+
+there is a good chance you will get an error, because the directories on `disk.po` may not match those on `otherdisk.po`.  One way to work around this is to specify a directory into which all the files will go:
+
+```shell
+a2kit glob -d disk.po -f "**" | a2kit mget -d disk.po | a2kit mput -d otherdisk.po -f otherdirectory
+```
+
+This works as long as there are no duplicate file names.
+
+If the source of the data is local, you can use `pack` to create file images, e.g.
+
+```shell
+a2kit get -f doc.txt | a2kit pack -f 4:doc.txt -t txt --os cpm2
+```
+
+Here, `4:doc.txt` targets the file image for CP/M user 4.  In general, putting many files is a job for a script.  See examples.
+
+### Automatic Unpacking
+
+In the above examples, we assumed the user knows the desired file type.  Sometimes a file system provides clues on how a file should be unpacked.  To take advantage of this you can try the `auto` type:
+
+```shell
+a2kit get -d disk.woz -t auto -f mystery
+```
+
+If the file image is local this can be done as follows:
+
+```shell
+a2kit get -f mystery.json | a2kit unpack -t auto
+```
 
 ## Making Directories
 

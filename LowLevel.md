@@ -10,7 +10,7 @@ You can retrieve information about the disk geometry using the `geometry` subcom
 a2kit geometry -d mydisk.imd
 ```
 
-This will produce a JSON string with two keys, `package` and `tracks`.  The `package` value is a string with the nominal disk diameter, such as `"5.25"`.  The `tracks` value is a list of track objects, each containing `cylinder`, `head`, `flux_code`, `nibble_code`, and `chs_map`.  The `cylinder` and `head` generally correspond to a geometric ordering, such as outer to inner.  The `chs_map` is the soft-sector address of each sector on the track, or the "geometric address" if the former is not applicable.
+This will produce a JSON string with two keys, `package` and `tracks`.  The `package` value is a string with the nominal disk diameter, such as `"5.25"`.  The `tracks` value is a list of track objects, each containing `cylinder`, `head`, `flux_code`, `nibble_code`, and `chs_map`.  The `cylinder` and `head` generally correspond to a geometric ordering, such as outer to inner.  The `chs_map` is the soft-sector address and size of each sector on the track, or the "geometric address" if the former is not applicable.
 
 For some image types, like IMD, the `geometry` subcommand should always succeed.  For others, like WOZ, the disk geometry cannot always be solved, e.g., there could be a proprietary soft-sectoring scheme.  In such cases `a2kit` will return an error.
 
@@ -27,24 +27,26 @@ The produces a JSON string with standard keys `fs_name`, `label`, `users`, `bloc
 File images are a way of abstracting any file that could exist on the file systems that `a2kit` handles, including sparse files. When you want to specify that an item is a file image you use the `any` type. As an example, suppose we have a binary file named `thechip` containing the 4 byte sequence 6,5,0, and 2.  We can `get` the `any` representation using
 
 ```shell
-a2kit get -f thechip -t any -d mydos33.dsk
+a2kit get -f thechip -t any -d mydos33.dsk --indent 4
 ```
  
 Assuming console output, this would display
 
 ```json
 {
-    "fimg_version": "2.0.0",
+    "fimg_version": "2.1.0",
     "file_system": "a2 dos",
     "chunk_len": 256,
     "eof": "",
     "fs_type": "04",
     "aux": "",
     "access": "",
+    "accessed": "",
     "created": "",
     "modified": "",
     "version": "",
     "min_version": "",
+    "full_path": "thechip",
     "chunks": {
         "0": "00030400060500020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
     }
@@ -55,17 +57,19 @@ For DOS, most of the metadata is empty.  In this case there is only one "chunk,"
 
 ```json
 {
-    "fimg_version": "2.0.0",
+    "fimg_version": "2.1.0",
     "file_system": "prodos",
     "chunk_len": 512,
     "eof": "040000",
     "fs_type": "06",
     "aux": "0003",
     "access": "E3",
+    "accessed": "",
     "created": "842D1C0A",
     "modified": "842D1C0A",
     "version": "24",
     "min_version": "00",
+    "full_path": "thechip",
     "chunks": {
         "0": "0605000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
     }
@@ -75,12 +79,20 @@ For DOS, most of the metadata is empty.  In this case there is only one "chunk,"
 A few things to note:
 
 * The file image is pure JSON, it can be processed with any JSON parser.
-* All fields after the first three are hex strings.  The interpretation of metadata depends on the file system, but wherever possible, the bytes are in direct correspondence with what is stored on disk.
+* Most value fields are hex strings.  The interpretation of metadata depends on the file system, but wherever possible, the bytes are in direct correspondence with what is stored on disk.
 * For DOS 3.3, the starting address and length of the data are in the first two words of chunk 0.  This is a characteristic of the file system, *not* the file image representation.
 * For ProDOS, the starting address is in the `aux` value, and the length is in the `eof` value.
 * The chunk keys do not have to be in any kind of sequence, or even be numbers.  The file system implementation must know how to interpret its own keys.  Generally sequential files will have keys in an unbroken sequence, while sparse files will have "missing" keys.
+* The `full_path` must start at the root directory. Leading slashes (FAT), user numbers (CP/M), and volume names (ProDOS) are optional.
 
-You can pass file images through the `a2kit` pipeline the same as any other object, but you *cannot* move data between disparate file systems this way.  For that you must use the high level file types.
+You can pass file images through the `a2kit` pipeline the same as any other object, but when writing it is required that the `file_system` key match the file system found on the disk image.  You can use an `unpack` node to work around this requirement:
+
+```shell
+# the following is an error because Apple is on the left and MS-DOS is on the right
+a2kit get -f apple_fimg.json | a2kit put -d msdos.imd -t any -f myfile
+# inserting the unpack node and committing to a type allows the copy to proceed
+a2kit get -f apple_fimg.json | a2kit unpack -t txt | a2kit put -d msdos.imd -t txt -f myfile.txt
+```
 
 ## Chunk or Block?
 

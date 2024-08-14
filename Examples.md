@@ -32,6 +32,22 @@ cd /path/to/my/file/images
 a2kit get -f prodos -t any -d legit.woz > prodos.json
 ```
 
+## Search for Files
+
+To gather the paths to all the files on a disk
+
+```shell
+a2kit glob -d adventures.imd -f "**"
+```
+
+The quotes prevent the shell from doing its own glob expansion, you can usually omit them on Windows.  For ProDOS, it is crucial to understand that glob will regard the volume name as a directory without any files.  To search a specific ProDOS directory you probably want to include the volume name like so:
+
+```shell
+a2kit glob -d adventures.po -f "/adventure.disk/fantasy/**/orc"
+```
+
+This would find orcs anywhere in the `fantasy` directory.
+
 ## PowerShell Example
 
 Here is a Windows PowerShell script that deploys BASIC and assembly language files to a disk image.  This could be used, e.g., to accelerate a workflow where files are updated in a modern editor, and tested in an emulator.
@@ -225,11 +241,9 @@ What is going on under the hood is that by using blocks, we force `a2kit` to sol
 
 If you want something that extracts files with minimal user input, try this script, all it needs is a source and destination.  Front end is built-in.
 
-Having said that, extracting files from a retro disk image involves a lot of subtle choices.  The raw CLI forces you to think it through.  The below script does allow for some customization if you feel like digging deeper.
-
 ```python
 '''Easily extract files from a variety of retro disk images.
-Files are put in a format friendly to modern editors.
+Files are put in a friendly format if possible.
 
 Example: `python extract.py mydisk.woz path/to/my/target
 
@@ -240,11 +254,6 @@ Scope:
 
 Dependencies:
 * a2kit CLI - `cargo install a2kit` or download from https://github.com/dfgordon/a2kit/releases/latest
-
-Customizations:
-* edit `typ_map` to control detokenization and text processing
-* edit `ext_map` to control extension given on host file system
-* edit `filter_file` to select a subset of files
 
 Notes:
 * CP/M user numbers will become directories'''
@@ -257,45 +266,6 @@ import json
 import subprocess
 import platform
 
-# map (file system,file type) to universal file type (defined by a2kit),
-# any missing key will be considered "bin"
-typ_map = {
-    ("a2 dos","00"): "txt", # random access not handled
-    ("a2 dos","01"): "itok",
-    ("a2 dos","02"): "atok",
-
-    ("a2 pascal","0300"): "txt",
-
-    ("prodos","04"): "txt", # random access will be put as a JSON
-    ("prodos","fa"): "itok",
-    ("prodos","fc"): "atok",
-
-    ("fat","txt"): "txt",
-    ("fat","asm"): "txt",
-    ("fat","bat"): "txt",
-    # uncomment if MS-DOS BASIC programs are expected to be text format
-    # ("fat","bas"): "txt",
-
-    ("cpm","txt"): "txt",
-    ("cpm","asm"): "txt",
-    ("cpm","sub"): "txt",
-    # uncomment if CP/M BASIC programs are expected to be text format
-    # ("cpm","bas"): "txt",
-}
-
-# map (file system,file type) to extension to be added on the host file system
-ext_map = {
-    ("a2 dos","00"): ".txt",
-    ("a2 dos","01"): ".ibas",
-    ("a2 dos","02"): ".abas",
-
-    ("a2 pascal","0300"): ".pas",
-
-    ("prodos","04"): ".txt",
-    ("prodos","fa"): ".ibas",
-    ("prodos","fc"): ".abas"
-}
-
 # simple front end for a2kit
 def get(args,txt=False):
     '''run a2kit in a subprocess and return the output'''
@@ -304,9 +274,9 @@ def get(args,txt=False):
         print(compl.stderr)
         exit(1)
     return compl.stdout
-def pipe(args,pipe_in):
+def pipe(args,pipe_in,txt=False):
     '''run a2kit with piped input and output, subcommand is first arg'''
-    compl = subprocess.run(["a2kit"]+args,input=pipe_in,capture_output=True,text=False)
+    compl = subprocess.run(["a2kit"]+args,input=pipe_in,capture_output=True,text=txt)
     if compl.returncode>0:
         return None,compl.stderr
     return compl.stdout,None
@@ -315,8 +285,8 @@ def pipe(args,pipe_in):
 if tuple(map(int,platform.python_version_tuple())) < (3,8,0):
     print("requires python 3.8")
     exit(1)
-if tuple(map(int,get(["-V"],txt=True).split()[1].split('.'))) < (2,5,0):
-    print("requires a2kit 2.5")
+if tuple(map(int,get(["-V"],txt=True).split()[1].split('.'))) < (3,0,0):
+    print("requires a2kit 3.0")
     exit(1)
 
 # parse command line
@@ -336,74 +306,44 @@ if len(cleanstr)>0:
     print("target directory needs to be empty")
     exit(1)
 
-# get the file system tree from the disk image
-# CP/M users are treated as tree nodes
-tree = json.loads(get(["tree","--meta","-d",dimg],txt=True))
-file_system = tree["file_system"]
+print("glob the disk image...")
+all_paths = get(["glob","-f","**","-d",dimg],txt=True)
 
-# this exists just to handle CP/M users
-def dimg_path(fullpath):
-    if file_system=="cpm":
-        return fullpath.replace("/",":",1)
-    else:
-        return fullpath
+print("gather all file images...")
+all_files,err = pipe(["mget","-d",dimg],all_paths,txt=True)
+if err:
+    print("mget failed")
+    exit(1)
 
-# filter function - return True to accept the file
-def filter_file(name,meta):
-    '''`name` is the name of the file
-    `meta` is a dictionary containing the file's metadata'''
-    return True
-
-# function to get and transform data from a file,
-# using the typ_map to decide on the transformation.
-# will get records if prodos random access text.
-def get_data(node,fullpath,failures):
-    try:
-        typ = typ_map[(file_system,node["meta"]["type"].lower())]
-    except KeyError:
-        typ = "bin"
-    try:
-        ext = ext_map[(file_system,node["meta"]["type"].lower())]
-    except KeyError:
-        ext = ""
-    if typ=="txt" and file_system=="prodos" and node["meta"]["aux"]!="0000":
-        records = get(["get","-d",dimg,"-t","rec","-f",dimg_path(fullpath)])
-        return (fullpath+ext,records)
-    tokens = get(["get","-d",dimg,"-t",typ,"-f",dimg_path(fullpath)])
-    if typ=="itok" or typ=="atok":
-        out,err = pipe(["detokenize","-t",typ],tokens)
-        if err!=None:
-            failures += [str(fullpath)+": "+str(err)]
-            return (fullpath+ext,None)
-        return (fullpath+ext,out)
-    else:
-        return (fullpath+ext,tokens)
-
-# recursive function to get all files in a subdirectory
-def get_all(path,subdir,failures):
-    ans = []
-    for name,node in subdir["files"].items():
-        if "files" not in node:
-            # this is a file
-            if filter_file(name,node["meta"]):
-                print("getting",path+name)
-                ans += [get_data(node,path+name,failures)]
-        else:
-            # this is a subdirectory
-            ans += get_all(path+name + "/",node,failures)
-    return ans
-
-# build all the data
-file_list = get_all("",tree,failures)
-
-# save to host file system
-print("saving all files to host...")
-for (img_path,data) in file_list:
-    if data!=None:
-        host_path = target / pathlib.Path(img_path)
+print("unpack and save...")
+all_files = json.loads(all_files)
+for file in all_files:
+    print(file["full_path"])
+    file_data,err = pipe(["unpack","-t","auto"],bytearray(json.dumps(file),"utf8"))
+    if file_data:
+        fs_type = int(file["fs_type"],16)
+        if file["file_system"] == "prodos" and fs_type == 0xfa:
+            file_data,err = pipe(["detokenize","-t","itok"],file_data)
+        if file["file_system"] == "prodos" and fs_type == 0xfc:
+            file_data,err = pipe(["detokenize","-t","atok"],file_data)
+        if file["file_system"] == "a2 dos" and fs_type & 0x7f == 1:
+            file_data,err = pipe(["detokenize","-t","itok"],file_data)
+        if file["file_system"] == "a2 dos" and fs_type & 0x7f == 2:
+            file_data,err = pipe(["detokenize","-t","atok"],file_data)
+    if err!=None:
+        failures += [file["full_path"]+": "+str(err)]
+    elif file_data:
+        dest_path = file["full_path"]
+        if file["file_system"] == "cpm":
+            dest_path = dest_path.replace(":","/")
+        while dest_path[0] == "/":
+            dest_path = dest_path[1:]
+        host_path = target / pathlib.Path(dest_path)
         os.makedirs(host_path.parent,exist_ok=True)
         with open(host_path,'b+w') as f:
-            f.write(data)
+            f.write(file_data)
+    else:
+        raise RuntimeError("unreachable was reached")
 
 if len(failures)>0:
     print()

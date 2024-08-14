@@ -1,26 +1,44 @@
 # Language Services
 
-Languages understood by `a2kit` include Applesoft BASIC, Integer BASIC, and Merlin assembly language.  While `a2kit` provides limited support for the Pascal file system, it cannot parse the Pascal language.
+The language services provided by the library are utilized by both the CLI and the language servers.  The following pertains to the CLI.  The language servers each reside in their own executable.
 
-## Error Check
+## Analysis
 
-You can error check language files using the `verify` subcommand:
+You can perform a language analysis using the `verify` subcommand:
 
 ```shell
 a2kit get -f program.bas | a2kit verify -t atxt
 ```
 
-If the input source is omitted, you can enter lines of code into the console.  The verify command forwards its input so that it can be inserted in a pipeline.  As of this writing, `verify` checks syntax only.
+To enter lines of code in the console, omit the input source:
+
+```shell
+a2kit verify -t atxt -s
+```
+
+The `-s` flag causes the syntax tree to be displayed.  For more complex analysis you can specify a workspace path and configuration options:
+
+```shell
+a2kit get -f module.s | a2kit verify -t mtxt -w path/to/sources -c '{"version":"Merlin 16+"}'
+```
+
+The configuration options are given as a JSON string, see table below.  The way the JSON is quoted (or not) depends on the shell.
+
+If `verify` is inserted between pipeline nodes, and there were no errors, it will forward its input to the next node.
 
 ## Renumber
 
-You can renumber an Applesoft language file using the `renumber` subcommand:
+You can renumber a BASIC language file using the `renumber` subcommand:
 
 ```shell
 a2kit get -f program.bas | a2kit renumber -t atxt -b 0 -e 1000 -f 1 -s 1
 ```
 
 This would renumber all lines with `0 <= line_number < 1000` starting on line 1 and stepping by 1.  Both line numbers and references to line numbers are updated.  The requested numbering has to be consistent with the existing numbering, e.g., when renumbering a segment it cannot cross into another segment, or else an error will be returned.
+
+If you want to allow a block of lines to move to a space in between another two blocks of lines, use the `--reorder` flag.
+
+When renumber Integer BASIC, be aware that line number references computed from an expression will not be automatically updated.
 
 ## Minify
 
@@ -36,7 +54,7 @@ You can specify a level using `--level`, where 0 is the null transformation, 1 t
 
 ## Tokenization
 
-You can tokenize either Applesoft or Integer BASIC code using the `tokenize` subcommand.  For example, to error check and then tokenize Integer BASIC, use
+You can tokenize using the `tokenize` subcommand.  For example, to error check and then tokenize Integer BASIC, use
 
 ```shell
 a2kit get -f program.ibas | a2kit verify -t itxt | a2kit tokenize -t itxt
@@ -48,28 +66,56 @@ For Applesoft,
 a2kit get -f program.abas | a2kit verify -t atxt | a2kit tokenize -t atxt -a 2049
 ```
 
-You can detokenize either Applesoft or Integer BASIC code using the `detokenize` subcommand.  For example, to get an Integer BASIC program from a disk image and display the code, use
+You can detokenize using the `detokenize` subcommand.  For example, to get an Integer BASIC program from a disk image and display the code, use
 
 ```shell
 a2kit get -f program1 -t itok -d progs.dsk | a2kit detokenize -t itok
 ```
 
-## Merlin Assembly Language
-
-At present `a2kit` will parse all Merlin assembly language as Merlin 16+, with the 65816 as the target processor.  Merlin 8 and the 65(C)02 are subsets.
-
-The assembly language services are setup to be very similar to BASIC services.  You can use `verify`, `tokenize`, and `detokenize` subcommands the same way.  The thing to understand is that by "tokenization" we really mean "text encoding," when it comes to Merlin.
-
-If you want to display a Merlin source file directly from a disk image, the pipeline is
+You can treat Merlin sources the exact same way, i.e., `tokenize` will put a Merlin source file in the format expected by the Merlin editor, and `detokenize` will make it readable as ordinary text:
 
 ```shell
+a2kit get -f asm.prog.s | a2kit tokenize -t mtxt
 a2kit get -f asm.prog.s -t mtok -d progs.dsk | a2kit detokenize -t mtok
 ```
 
-The reason you cannot simply `get` a `txt` type is that Merlin source files are encoded in a special way.
+## Assembly and Disassembly
 
-Similarly, if you want to transfer a Merlin source file from a modern text editor to a disk image, the pipeline is
+There is a limited Merlin assembler in `a2kit`.  The assembler handles all processor instructions and addressing modes of the 6502 through 65816 processors.  It handles all of the Merlin data pseudo-operations, plus a few more like ORG.  It handles any valid Merlin expression.  It does not handle macros, modules, or conditional assembly.  It handles symbol values to the extent that the symbol table handed to it by the analyzer is complete.  At present this is true only in limited cases.  The assembler is invoked as a pipe:
 
 ```shell
-a2kit get -f asm.prog.s | a2kit tokenize -t mtxt | a2kit put -f asm.prog.s -t mtok -d progs.dsk
+a2kit get -f asm.prog.s | a2kit asm -a m8 -w /path/to/workspace 
 ```
+
+where `m8` refers to Merlin 8 (this can also be `m16`, `m16+`, or `m32`).
+
+The assembler really exists (at present) to help with disassembly, i.e., to convert code to data during a disassembly session managed by higher level software.  To invoke the disassembler from the CLI
+
+```shell
+a2kit get -f somebinary | a2kit dasm -p 65816 --mx 00 -o 32768
+```
+
+Here `-p 65816` selects the target processor, `--mx 00` sets the MX status bits, and `-o 32768` is the starting address.  The disassembler will recognize various data patterns including strings, but will do so only when the next few bytes cannot be interpreted as code.
+
+## Configuration Options
+
+To configure a language analysis, you have to prepare a JSON string using available keys.  The JSON is case sensitive.
+
+
+Language | Key Path | Values | Notes
+---------|----------|--------|------
+Merlin | /version | Merlin 8, Merlin 16, Merlin 16+, Merlin 32 | select assembler
+Merlin | /flag/caseSensitive | ignore, info, warn, error | flag lower case mnemonics
+Merlin | /linker/detect | float | threshold for treatment as link commands
+Applesoft | /flag/caseSensitive | ignore, info, warn, error | flag lower case
+Applesoft | /flag/terminalString | ignore, info, warn, error | flag missing unquotes
+Applesoft | /flag/collisions | ignore, info, warn, error | flag colliding variable names
+Applesoft | /flag/undeclaredArrays | ignore, info, warn, error | flag missing DIM statements
+Applesoft | /flag/undefinedVariables | ignore, info, warn, error | flag variables that are never assigned
+Applesoft | /flag/badReferences |  ignore, info, warn, error | flag branches to non-existant lines
+Applesoft | /flag/extendedCall |  ignore, info, warn, error | flag extended CALL syntax
+Integer | /flag/caseSensitive | ignore, info, warn, error | flag lower case
+Integer | /flag/undeclaredArrays | ignore, info, warn, error | flag missing DIM statements
+Integer | /flag/undefinedVariables | ignore, info, warn, error | flag variables that are never assigned
+Integer | /flag/badReferences |  ignore, info, warn, error | flag branches to non-existant lines
+Integer | /flag/immediateMode |  ignore, info, warn, error | flag immediate mode commands
