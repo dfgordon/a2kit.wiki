@@ -106,6 +106,7 @@ Language | Key Path | Values | Notes
 ---------|----------|--------|------
 Merlin | /version | Merlin 8, Merlin 16, Merlin 16+, Merlin 32 | select assembler
 Merlin | /flag/caseSensitive | ignore, info, warn, error | flag lower case mnemonics
+Merlin | /flag/unclosedFolds | ignore, info, warn, error | flag folds that are never closed
 Merlin | /linker/detect | float | threshold for treatment as link commands
 Applesoft | /flag/caseSensitive | ignore, info, warn, error | flag lower case
 Applesoft | /flag/terminalString | ignore, info, warn, error | flag missing unquotes

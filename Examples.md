@@ -40,13 +40,15 @@ To gather the paths to all the files on a disk
 a2kit glob -d adventures.imd -f "**"
 ```
 
-The quotes prevent the shell from doing its own glob expansion, you can usually omit them on Windows.  For ProDOS, it is crucial to understand that glob will regard the volume name as a directory without any files.  To search a specific ProDOS directory you probably want to include the volume name like so:
+The quotes prevent the shell from doing its own glob expansion, you can usually omit them on Windows.  For ProDOS and FAT disks, you can omit the root path (remember on ProDOS this includes the volume name).  For example,
 
 ```shell
 a2kit glob -d adventures.po -f "/adventure.disk/fantasy/**/orc"
+a2kit glob -d adventures.po -f "/*/fantasy/**/orc"
+a2kit glob -d adventures.po -f "fantasy/**/orc"
 ```
 
-This would find orcs anywhere in the `fantasy` directory.
+will all find orcs anywhere in the `fantasy` directory.
 
 ## PowerShell Example
 
