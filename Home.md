@@ -4,14 +4,14 @@ The `a2kit` package consists of a command line interface (CLI), a few language s
 
 ## Scope
 
-This wiki applies to `a2kit` version 3.0.1.
+This wiki applies to `a2kit` version 3.3.0.
 
 ## Install
 
 * Command Line Interface (CLI)
-  - Option 1: download an executable.  Visit the [release page](https://github.com/dfgordon/a2kit/releases).
-  - Option 2: use a package manager.  You will need the rust toolchain, see [rustup](https://rust-lang.github.io/rustup/index.html).  There also needs to be a C compiler in a standard location.  Once the toolchain is installed, the CLI is installed by typing `cargo install a2kit`.
-  - Completions (optional): look for the `completions` directory in the release package (this is not installed with `cargo`).  See the README therein.
+  - Method 1: download an executable.  Visit the [release page](https://github.com/dfgordon/a2kit/releases).
+  - Method 2: use a package manager.  You will need the rust toolchain, see [rustup](https://rust-lang.github.io/rustup/index.html).  There also needs to be a C compiler in a standard location.  Once the toolchain is installed, the CLI is installed by typing `cargo install a2kit`.
+  - Optional: Generate shell completions using `a2kit completions ...` (exact procedure depends on the shell).
 
 * Rust Library
   - If you want to use `a2kit` as a library, edit your `Cargo.toml` to include `a2kit` under `[dependencies]`.
@@ -20,7 +20,7 @@ This wiki applies to `a2kit` version 3.0.1.
   - For scripting you only need the CLI.  It is designed to be serviceable as a subprocess.
 
 * Language Servers
-  - The language servers are installed along with the CLI.  These might be needed by some editor extensions.
+  - The language servers are installed along with the CLI.  They are used by some editors to provide language support.
 
 ## Using CLI Help
 
