@@ -1,6 +1,50 @@
 # Language Services
 
-The language services provided by the library are utilized by both the CLI and the language servers.  The following pertains to the CLI except where noted.
+Internally, the command line interface (CLI) and language servers (which use the [LSP](https://microsoft.github.io/language-server-protocol/)) both depend on the `a2kit::lang` module.  The CLI is designed for general use, while the LSP specifically targets editor clients.
+
+## Editor Support
+
+The language servers each reside in their own executable.  They can be used with any editor or IDE that supports the LSP.  In some cases, a language client may choose to bundle the server.  In others, the client may require that the server be installed in some standard location.  One possible standard location is the user's cargo installation.  When a user runs `cargo install a2kit` all of the servers are installed in the user's `.cargo` directory, and if they have done things in the usual way, their path should be preconfigured for them.
+
+Screenshot of the Neovim client in action
+
+![neovim screenshot](nvim-screenshot.png)
+
+## Configuration Options
+
+You may want to configure language analysis for use in either the CLI or LSP context.
+For the CLI, you have to prepare a JSON string using available keys.  The JSON is case sensitive.
+For the LSP, the procedure varies depending on the editor or IDE involved.
+
+There is a root key that may be required in the LSP context:
+* Merlin = `merlin6502`
+* Applesoft = `applesoft`
+* Integer BASIC = `integerbasic`
+
+CLI | LSP | Language | Key Path | Values | Notes
+----|-----| ---------|----------|--------|------
+✓ | ✓ | Merlin | /version | Merlin 8, Merlin 16, Merlin 16+, Merlin 32 | select assembler
+✓ | ✓ | Merlin | /flag/caseSensitive | ignore, info, warn, error | flag lower case mnemonics
+✓ | ✓ | Merlin | /flag/unclosedFolds | ignore, info, warn, error | flag folds that are never closed
+✓ | ✓ | Merlin | /linker/detect | float | threshold for treatment as link commands
+|  | ✓ | Merlin | /completions/lowerCase |  true, false | use lower case in completions
+|  | ✓ | Merlin | /completions/ibas |  true, false | offer Integer BASIC addresses in completions
+|  | ✓ | Merlin | /completions/abas |  true, false | offer Applesoft addresses in completions
+✓ | ✓ | Applesoft | /flag/caseSensitive | ignore, info, warn, error | flag lower case
+✓ | ✓ | Applesoft | /flag/terminalString | ignore, info, warn, error | flag missing unquotes
+✓ | ✓ | Applesoft | /flag/collisions | ignore, info, warn, error | flag colliding variable names
+✓ | ✓ | Applesoft | /flag/undeclaredArrays | ignore, info, warn, error | flag missing DIM statements
+✓ | ✓ | Applesoft | /flag/undefinedVariables | ignore, info, warn, error | flag variables that are never assigned
+✓ | ✓ | Applesoft | /flag/badReferences |  ignore, info, warn, error | flag branches to non-existant lines
+✓ | ✓ | Applesoft | /flag/extendedCall |  ignore, info, warn, error | flag extended CALL syntax
+|  | ✓ | Applesoft | /completions/lowerCase |  true, false | use lower case in completions
+|  | ✓ | Applesoft | /completions/negativeAddresses |  true, false | use negative addresses in completions
+✓ | ✓ | Integer | /flag/caseSensitive | ignore, info, warn, error | flag lower case
+✓ | ✓ | Integer | /flag/undeclaredArrays | ignore, info, warn, error | flag missing DIM statements
+✓ | ✓ | Integer | /flag/undefinedVariables | ignore, info, warn, error | flag variables that are never assigned
+✓ | ✓ | Integer | /flag/badReferences |  ignore, info, warn, error | flag branches to non-existant lines
+✓ | ✓ | Integer | /flag/immediateMode |  ignore, info, warn, error | flag immediate mode commands
+|  | ✓ | Integer | /completions/lowerCase |  true, false | use lower case in completions
 
 ## Analysis
 
@@ -97,42 +141,3 @@ a2kit get -f somebinary | a2kit dasm -p 65816 --mx 00 -o 32768
 
 Here `-p 65816` selects the target processor, `--mx 00` sets the MX status bits, and `-o 32768` is the starting address.  The disassembler will recognize various data patterns including strings, but will do so only when the next few bytes cannot be interpreted as code.
 
-## Configuration Options
-
-You may want to configure language analysis for use in either the CLI or LSP context.
-For the CLI, you have to prepare a JSON string using available keys.  The JSON is case sensitive.
-For the LSP, the procedure varies depending on the editor or IDE involved.
-
-There is a root key that may be required in the LSP context:
-* Merlin = `merlin6502`
-* Applesoft = `applesoft`
-* Integer BASIC = `integerbasic`
-
-CLI | LSP | Language | Key Path | Values | Notes
-----|-----| ---------|----------|--------|------
-✓ | ✓ | Merlin | /version | Merlin 8, Merlin 16, Merlin 16+, Merlin 32 | select assembler
-✓ | ✓ | Merlin | /flag/caseSensitive | ignore, info, warn, error | flag lower case mnemonics
-✓ | ✓ | Merlin | /flag/unclosedFolds | ignore, info, warn, error | flag folds that are never closed
-✓ | ✓ | Merlin | /linker/detect | float | threshold for treatment as link commands
-|  | ✓ | Merlin | /completions/lowerCase |  true, false | use lower case in completions
-|  | ✓ | Merlin | /completions/ibas |  true, false | offer Integer BASIC addresses in completions
-|  | ✓ | Merlin | /completions/abas |  true, false | offer Applesoft addresses in completions
-✓ | ✓ | Applesoft | /flag/caseSensitive | ignore, info, warn, error | flag lower case
-✓ | ✓ | Applesoft | /flag/terminalString | ignore, info, warn, error | flag missing unquotes
-✓ | ✓ | Applesoft | /flag/collisions | ignore, info, warn, error | flag colliding variable names
-✓ | ✓ | Applesoft | /flag/undeclaredArrays | ignore, info, warn, error | flag missing DIM statements
-✓ | ✓ | Applesoft | /flag/undefinedVariables | ignore, info, warn, error | flag variables that are never assigned
-✓ | ✓ | Applesoft | /flag/badReferences |  ignore, info, warn, error | flag branches to non-existant lines
-✓ | ✓ | Applesoft | /flag/extendedCall |  ignore, info, warn, error | flag extended CALL syntax
-|  | ✓ | Applesoft | /completions/lowerCase |  true, false | use lower case in completions
-|  | ✓ | Applesoft | /completions/negativeAddresses |  true, false | use negative addresses in completions
-✓ | ✓ | Integer | /flag/caseSensitive | ignore, info, warn, error | flag lower case
-✓ | ✓ | Integer | /flag/undeclaredArrays | ignore, info, warn, error | flag missing DIM statements
-✓ | ✓ | Integer | /flag/undefinedVariables | ignore, info, warn, error | flag variables that are never assigned
-✓ | ✓ | Integer | /flag/badReferences |  ignore, info, warn, error | flag branches to non-existant lines
-✓ | ✓ | Integer | /flag/immediateMode |  ignore, info, warn, error | flag immediate mode commands
-|  | ✓ | Integer | /completions/lowerCase |  true, false | use lower case in completions
-
-## Editor Support
-
-The language servers each reside in their own executable.  They can be used with any editor or IDE that supports the LSP.  In some cases, a language extension may choose to bundle the server.  In others, the extension may require that the server be installed in some standard location.  One possible standard location is the user's cargo installation.  When a user runs `cargo install a2kit` all of the servers are installed in the user's `.cargo` directory, and if they have done things in the usual way, their path should be preconfigured for them.

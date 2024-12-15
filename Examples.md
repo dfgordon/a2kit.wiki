@@ -18,7 +18,7 @@ a2kit put -f basic.system -t any -d demo.woz < basic.system.json
 a2kit tokenize -t atxt -a 2049 < startup.bas | a2kit put -t atok -f startup -d demo.woz
 ```
 
-The source code `startup.bas` can be created in any text editor.  Its contents are up to you, but an example might be
+The source code `startup.bas` can be created in any text editor.  As an example we might have
 
 ```bas
 10 home
@@ -52,10 +52,10 @@ will all find orcs anywhere in the `fantasy` directory.
 
 ## PowerShell Example
 
-Here is a Windows PowerShell script that deploys BASIC and assembly language files to a disk image.  This could be used, e.g., to accelerate a workflow where files are updated in a modern editor, and tested in an emulator.
+Here is a PowerShell script that deploys BASIC and assembly language files to a disk image.  This could be used, e.g., to accelerate a workflow where files are updated in a modern editor, and tested in an emulator.
 
 ```ps1
-# Windows PowerShell script deploying files to a disk image.
+# PowerShell script deploying files to a disk image.
 # This would be run from the local project directory.
 # PS 7.4 doesn't need native wrappers anymore...hooray!
 # (following is a directive)
@@ -90,39 +90,27 @@ If you wanted to cross-assemble you would replace the Merlin tokenization step w
 The following python module is a simple Python front-end.  This is used by some of the other examples, see below.  Save this as `a2kit.py` in the directory with whatever script is importing it.
 
 ```python
-'''Simple example of a Python front-end.
-This mirrors the back-end interface by defining functions that take
-the back-end's native argument list as a parameter.'''
+'''Simple example of a Python front-end.  The backend interface is mirrored exactly.'''
 
 import subprocess
 
-def cmd(args):
-    '''run a2kit subcommand without any piped input or output, subcommand is first arg'''
-    compl = subprocess.run(["a2kit"]+args,capture_output=True,text=False)
-    if compl.returncode>0:
-        print(compl.stderr)
+def verify(beg_vers: tuple, end_vers: tuple):
+    '''Exit if a2kit version falls outside range beg_vers..end_vers'''
+    vers = tuple(map(int, cmd(['-V']).decode('utf-8').split()[1].split('.')))
+    if vers < beg_vers or vers >= end_vers:
+        print("a2kit version outside range",beg_vers,"..",end_vers)
         exit(1)
-def get(args):
-    '''run a2kit get in a subprocess and return the output'''
-    compl = subprocess.run(["a2kit","get"]+args,capture_output=True,text=False)
-    if compl.returncode>0:
-        print(compl.stderr)
-        exit(1)
-    return compl.stdout
-def pipe(args,pipe_in):
-    '''run a2kit with piped input and output, subcommand is first arg'''
-    compl = subprocess.run(["a2kit"]+args,input=pipe_in,capture_output=True,text=False)
+
+def cmd(args, pipe_in=None):
+    '''run a CLI command as a subprocess'''
+    compl = subprocess.run(['a2kit']+args,input=pipe_in,capture_output=True,text=False)
     if compl.returncode>0:
         print(compl.stderr)
         exit(1)
     return compl.stdout
-def put(args,pipe_in):
-    '''run a2kit put in a subprocess with the given input'''
-    compl = subprocess.run(["a2kit","put"]+args,input=pipe_in,text=False)
-    if compl.returncode>0:
-        print(compl.stderr)
-        exit(1)
 ```
+
+N.b. string inputs have to be encoded (e.g. using `encode('utf-8')`), and string outputs have to decoded (e.g. using `decode('utf-8')`).
 
 ## Make a Bootable Kaypro CP/M Disk
 
@@ -134,6 +122,7 @@ This illustrates some low level copying.'''
 
 import sys
 import a2kit # front end, see above
+a2kit.verify((2,3,0),(4,0,0))
 
 # Parse command line
 if len(sys.argv)!=3:
@@ -144,40 +133,44 @@ if len(sys.argv)!=3:
 path_in = sys.argv[1]
 path_out = sys.argv[2]
 
-# Make a blank image, this sets up the track layout etc. for a Kaypro DSDD disk
-a2kit.cmd(["mkdsk","-o","cpm2","-t","imd","-k","5.25in-kay4","-d",path_out])
+# Make a blank image, this sets up the track layout etc. for a Kaypro DSDD disk.
+a2kit.cmd(["mkdsk","-o","cpm2","-t","imd","-k","5.25in-kay4","-d", path_out])
 
 # Copy the reserved track - it is on cylinder 0, side 0.
 # Kaypro DSDD has sectors 0-9 on side 0, sectors 10-19 on side 1
+# Important note: in this scheme, the head map value is always 0.
 print("copying reserved track")
 chs = "0,0,0..10"
-sec_data = a2kit.get(["-f", chs, "-t", "sec", "-d", path_in])
-a2kit.put(["-f", chs, "-t", "sec", "-d", path_out],sec_data)
+sec_data = a2kit.cmd(["get", "-f", chs, "-t", "sec", "-d", path_in])
+a2kit.cmd(["put", "-f", chs, "-t", "sec", "-d", path_out], sec_data)
 
 # This format has a reserved block at block 1.  We need to copy that too.
 # (this could also be done by copying cylinder 0, side 1, sectors 14-17)
 print("copying reserved block")
-block_data = a2kit.get(["-f", "1", "-t", "block", "-d", path_in])
-a2kit.put(["-f", "1", "-t", "block", "-d", path_out],block_data)
+block_data = a2kit.cmd(["get", "-f", "1", "-t", "block", "-d", path_in])
+a2kit.cmd(["put", "-f", "1", "-t", "block", "-d", path_out], block_data)
 
 # Suppose we want ED.COM on this disk.  Copy it over.
 # Obviously this means the source disk must have ED.COM.
 # Note the use of the `any` type: we are sending a file image through the pipe.
 print("copying files we want")
-ed_dot_com = a2kit.get(["-f", "ed.com", "-t", "any", "-d", str(path_in)])
-a2kit.put(["-f", "ed.com", "-t", "any", "-d", str(path_out)],ed_dot_com)
+ed_dot_com = a2kit.cmd(["get", "-f", "ed.com", "-t", "any", "-d", path_in])
+a2kit.cmd(["put", "-f", "ed.com", "-t", "any", "-d", path_out], ed_dot_com)
 ```
 
 ## Search an Image for a Pattern
 
-Here is a simple Python script that locates multiple occurrences of a pattern within a disk image.
+Here is a reasonably fast way to locate multiple occurrences of a pattern within a disk image.
 
 ```python
 '''Script to search any supported disk image for a pattern in the decoded data.
-The search is bounded by ranges of cylinders, heads, and sectors.'''
+The search is bounded by ranges of cylinders, heads, and sectors.
+The bounding cylinder and head are *geometrically* ordered.'''
 
 import sys
+import json
 import a2kit # front end, see above
+a2kit.verify((3,0,0),(4,0,0))
 
 # Parse command line
 if len(sys.argv)!=6:
@@ -189,28 +182,38 @@ cyl_rng = range(int(sys.argv[2].split(',')[0]),int(sys.argv[2].split(',')[1]))
 head_rng = range(int(sys.argv[3].split(',')[0]),int(sys.argv[3].split(',')[1]))
 sec_rng = range(int(sys.argv[4].split(',')[0]),int(sys.argv[4].split(',')[1]))
 raw_patt = sys.argv[5]
-matches = 0
 try:
     search_pattern = list(map(int,raw_patt.split(',')))
 except:
     search_pattern = list(map(ord,raw_patt))
 
-# Carry out the search
-# Exercise: make this much more efficient by using ranged access
-for cyl in cyl_rng:
-    for head in head_rng:
-        for sec in sec_rng:
-            args = ["-f", str(cyl)+","+str(head)+","+str(sec), "-t", "sec", "-d", str(img_path)]
-            dat = a2kit.get(args)
+def search(dat: bytearray,chs,c,h):
+    matches = 0
+    for i,val in enumerate(list(dat)):
+        if search_pattern[matches]==val:
+            matches += 1
+        else:
+            matches = 0
+        if matches==len(search_pattern):
+            print("match completed:")
+            print("  geometric CH =",[c,h])
+            print("  physical CHS =",[chs[0],chs[1],chs[2]])
+            print("  offset =",hex(i+1-len(search_pattern)))
+            matches = 0
 
-            for i,val in enumerate(list(dat)):
-                if search_pattern[matches]==val:
-                    matches += 1
-                else:
-                    matches = 0
-                if matches==len(search_pattern):
-                    print("match completed at [cyl,head,sec,pos] = ",[cyl,head,sec,hex(i)])
-                    matches = 0
+# Strategy is to gather data by track, this is quite a bit faster than gathering by sector
+geometry = json.loads(a2kit.cmd(["geometry","-d",img_path]))
+for trk in geometry["tracks"]:
+    c = trk["cylinder"] # geometric order
+    h = trk["head"] # geometric order
+    if c in cyl_rng and h in head_rng:
+        search_range = str(c) + ".." + str(c+1) + ","
+        search_range += str(h) + ".." + str(h+1) + ","
+        search_range += str(sec_rng.start) + ".." + str(sec_rng.stop)
+        dat = a2kit.cmd(["get","-d",img_path,"-t","sec","-f",search_range])
+        for chs in trk["chs_map"]:
+            if chs[2] in sec_rng:
+                search(dat[chs[3]*(chs[2]-sec_rng.start):chs[3]*(chs[2]-sec_rng.start+1)],chs,c,h)
 ```
 
 ## Convert Image Type

@@ -193,6 +193,7 @@ a2kit get -d prodos.dsk -t block -f 0,,3..8
 ## Troubleshooting
 
 * Don't confuse physical sectors with logical sectors.  Logical sectors are never referenced except through blocks.  See above for how Apple DOS blocks are defined.
+* Don't confuse geometric order with physical order.  Cylinder/head inputs are geometrically ordered.  Physical addresses are defined by each track's CHS map.
 * Sector access is not allowed for logical volumes, such as PO images.
 * CP/M reserved tracks are only accessible by sector.  The user area is accessible by either sector or block.
 * For FAT disks, the reserved, FAT, and root directory regions are only accessible by sector.  The data region is accessible by either sector or block.

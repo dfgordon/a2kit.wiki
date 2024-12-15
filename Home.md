@@ -4,7 +4,7 @@ The `a2kit` package consists of a command line interface (CLI), a few language s
 
 ## Scope
 
-This wiki applies to `a2kit` version 3.3.0.
+This wiki applies to `a2kit` version 3.4.0.
 
 ## Install
 
