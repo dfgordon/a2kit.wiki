@@ -181,14 +181,34 @@ It is important to understand this is a blind write, there are no checks against
 You can access any number of sectors or blocks all at once using non-contiguous range specifications.  Apart from being a CLI convenience, this can make an enormous difference in script performance.  A non-contiguous region is specified by putting the `,,` separator between contiguous regions.  Contiguous regions are formed using the `..` separator.  As an example, suppose we want the boot tracks and directory track of a DOS disk.  We can use
 
 ```shell
+# range specifier has to be quoted in some shells
 a2kit get -d mydos33.dsk -t sec -f 0..4,0,0..16,,17,0,0..16
 ```
 
-Remember, the single comma separates `cyl,head,sec`, while the double-comma separates contiguous regions.  Note the form `beg..end`, where `beg` is included, but `end` is not (C loop thinking).  For blocks the notation is similar.  The following would grab blocks 0,3,4,5,6,7:
+Remember, the single comma separates `cyl,head,sec`, while the double-comma separates contiguous regions.  The range `beg..end` iterates over `beg,beg+1,...,end-1`.  For blocks the notation is similar.  The following would grab blocks 0,3,4,5,6,7:
 
 ```shell
+# range specifier has to be quoted in some shells
 a2kit get -d prodos.dsk -t block -f 0,,3..8
 ```
+
+## Ambiguous Sectors
+
+If a track has two or more sectors with matching addresses, one must use a sequence to retrieve the data unambiguously.  The important point is that `a2kit get` and `a2kit put` will always perform a multi-sector operation in angle-order.  Suppose we have track 0 laid out in angular sequence with sectors `1,2,3,2,5`.  To unambiguously get, say, the instance of "sector 2" that follows sector 3, it is necessary to get two sectors worth of data:
+
+```shell
+# range specifier has to be quoted in some shells
+a2kit get -d mydisk.imd -t sec -f 0,0,3,,0,0,2 # unambiguous
+```
+
+This *must* be done in a single invocation of the process, i.e., the following will *not* work:
+
+```shell
+a2kit get -d mydisk.imd -t sec -f 0,0,3
+a2kit get -d mydisk.imd -t sec -f 0,0,2 # ambiguous
+```
+
+When doing this sort of processing, it may be helpful to retrieve the disk geometry first (see above).
 
 ## Troubleshooting
 
