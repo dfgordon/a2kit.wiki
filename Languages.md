@@ -89,12 +89,19 @@ When renumber Integer BASIC, be aware that line number references computed from 
 You can reduce the size of a language file using the `minify` subcommand:
 
 ```shell
-a2kit get -f program.bas | a2kit minify -t atxt
+a2kit get -f program.bas | a2kit minify -t atxt --level 1
 ```
 
-The transformations this entails will generally depend on the language.  As of this writing `minify` is only implemented for Applesoft BASIC.  For Applesoft, `minify` strips comments, reduces variable names to the first two characters, and eliminates unnecessary separators and unquotes.  Note that in some cases further reduction can be obtained by using `renumber`.
+The transformations this entails will generally depend on the language.  As of this writing `minify` is only implemented for Applesoft BASIC.  Note that in some cases further reduction can be obtained by using `renumber`.  Increasing the minifier level increases the aggressiveness of the transformations.  See table below.
 
-You can specify a level using `--level`, where 0 is the null transformation, 1 transforms all statements except ampersands (default), and 3 minifies all statements including ampersands.  Level 2 is for future expansion.
+Level | Transformations
+------|------
+0 | identity
+1 | intra-line transformations: strip comments, reduce variable names, strip separators
+2 | delete unnecessary lines
+3 | combine lines where possible, minify ampersands
+
+For self-contained Applesoft programs without ampersands, level 3 should be perfectly safe.  If there is external code that references line numbers, levels 2 and 3 are unsafe.  If your ampersand parser does something unusual, level 3 is unsafe.
 
 ## Tokenization
 

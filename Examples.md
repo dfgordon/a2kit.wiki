@@ -62,21 +62,32 @@ Here is a PowerShell script that deploys BASIC and assembly language files to a 
 
 #Requires -Version 7.4
 
+# If you want to check a2kit version it can be done like this
+$min_a2kit_vers = "3.7.0"
+$a2kit_vers = (a2kit -V).Split()[1]
+if ([Version]$a2kit_vers -lt [Version]$min_a2kit_vers) {
+    Write-Error ("requires a2kit v" + $min_a2kit_vers)
+}
+
+# Tell PowerShell we want to stop if any a2kit command fails
+Set-Variable ErrorActionPreference "Stop"
+Set-Variable PSNativeCommandUseErrorActionPreference $true
+
 # Suppose we have a logical hard drive we are mounting in the emulator:
 Set-Variable dimg ($env:USERPROFILE + "\OneDrive\path\to\DISKS\emulatorHD.po")
 # Setup lists of files we want to move
 Set-Variable prodosPath "programming/merlin/myproject/"
 Set-Variable asmFiles @("myasm.s","mymacs.s","mymod.s")
 Set-Variable basicFiles @("mymain","myutil")
+# Overwriting is not allowed, so do precleaning.
+foreach ($f in ($basicFiles + $asmFiles)) {
+    try { a2kit delete -d $dimg -f ($prodosPath + $f) } catch { Write-Warning ("no pre-existing " + $f) }
+}
 # Loop over the files and move them.
-# N.b. we must delete first (overwriting is never allowed).
-# If files do not yet exist there is no harm.
 foreach ($f in $asmFiles) {
-    a2kit delete -d $dimg -f ($prodosPath + $f)
     a2kit get -f $f | a2kit tokenize -t mtxt | a2kit put -d $dimg -f ($prodosPath + $f) -t mtok
 }
 foreach ($f in $basicFiles) {
-    a2kit delete -d $dimg -f ($prodosPath + $f)
     a2kit get -f ($f + ".bas") | a2kit tokenize -a 2049 -t atxt | a2kit put -d $dimg -f ($prodosPath + $f) -t atok
 }
 # Catalog the project directory so we can see if it looks alright
