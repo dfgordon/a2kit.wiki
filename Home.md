@@ -4,7 +4,7 @@ The `a2kit` package consists of a command line interface (CLI), a few language s
 
 ## Scope
 
-This wiki applies to `a2kit` version 3.7.0.
+This wiki applies to `a2kit` version 4.0.0.
 
 ## Install
 
@@ -54,7 +54,7 @@ There are many other possibilites, see the rest of the wiki pages for more examp
 
 ## Contextual Output
 
-If output is going to the console, `a2kit` will produce a textual interpretation of the data, often involving hex strings.  If the output is a file or another pipeline node, binary data remains binary.  The textual representations of, e.g., tracks, sectors, and binary files, are intended only for console viewing.
+If output is going to the console, `a2kit` will produce a textual interpretation of the data, often involving hex strings.  If the output is a file or another pipeline node, binary data remains binary.  If you want to write the textual output to a pipe the `--console` flag can often be used.
 
 ## Note on Input Redirection
 

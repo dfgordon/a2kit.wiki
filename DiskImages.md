@@ -2,19 +2,19 @@
 
 ## Creating Disks
 
-You can create a blank disk using the `mkdsk` subcommand:
+You can create a disk image using the `mkdsk` subcommand:
 
 ```shell
-a2kit mkdsk -o dos33 -v 254 -t woz1 -d myblank.woz
+a2kit mkdsk -o dos33 -v 254 -t woz1 -d mydisk.woz
 ```
 
-The argument `-o dos33` tells `a2kit` to create a DOS 3.3 file system, `-v 254` is the volume number, and `-t woz1` specifies the image type as WOZ version 1.  To create a 3.5 inch (800K) ProDOS disk as a logical volume:
+The argument `-o dos33` tells `a2kit` to create a DOS 3.3 file system, `-v 254` is the volume number, and `-t woz1` specifies the image type as WOZ version 1.  The disk kind is selected automatically based on the file system.  You can explicitly select a compatible disk kind as follows:
 
 ```shell
-a2kit mkdsk -o prodos -v test.disk -t po -k 3.5in -d myblank.po
+a2kit mkdsk -o prodos -v test.disk -t po -k 3.5in-apple-800 -d mydisk.po
 ```
 
-There are a great many possibilities, the below table lists the possible arguments.  Not all combinations of arguments are allowed, `a2kit` will return an error if an illegal combination of arguments is attempted.
+Here an 800K ProDOS disk is created as a PO image.  There are a great many possibilities, the below table lists the possible arguments.  Not all combinations of arguments are allowed, `a2kit` will return an error if an illegal combination of arguments is attempted.
 
 argument flag | argument value | comment
 ---------------|------------|--------
@@ -36,31 +36,35 @@ argument flag | argument value | comment
 -t | td0 | structured sector data, already decoded
 -t | woz1 | WOZ version 1, disk tracks are emulated down to the bit level
 -t | woz2 | WOZ version 2, more flexible version of woz1
--k | 3in-amstrad | Amstrad 184K floppy
--k | 3.5in-ss | Apple 400K floppy
--k | 3.5in | Apple 800K floppy
+-k | 3in-amstrad-ssdd | Amstrad 184K floppy
+-k | 3.5in-apple-400 | Apple 400K floppy
+-k | 3.5in-apple-800 | Apple 800K floppy
 -k | 3.5in-ibm-720 | IBM 720K (MS-DOS)
 -k | 3.5in-ibm-1440 | IBM 1440K (MS-DOS)
 -k | 3.5in-ibm-2880 | IBM 2880K (MS-DOS, rare)
--k | 5.25in | Apple 140K floppy, default
+-k | 5.25in-apple-13 | Apple 114K floppy
+-k | 5.25in-apple-16 | Apple 140K floppy
 -k | 5.25in-ibm-ssdd8 | IBM 160K (MS-DOS)
 -k | 5.25in-ibm-ssdd9 | IBM 180K (MS-DOS)
 -k | 5.25in-ibm-dsdd8 | IBM 320K (MS-DOS)
 -k | 5.25in-ibm-dsdd9 | IBM 360K (MS-DOS)
 -k | 5.25in-ibm-dsqd | IBM 640K (MS-DOS)
 -k | 5.25in-ibm-dshd | IBM 1200K (MS-DOS)
--k | 5.25in-osb-sd | Osborne 100K floppy
--k | 5.25in-osb-dd | Osborne 200K floppy
--k | 5.25in-kayii | Kaypro 200K floppy
--k | 5.25in-kay4 | Kaypro 400K floppy
--k | 8in | IBM 250K floppy (std CP/M)
--k | 8in-trs80 | TRS80 M2 600K floppy
--k | 8in-nabu | Nabu 1M floppy
+-k | 5.25in-osb-sssd | Osborne 100K floppy
+-k | 5.25in-osb-ssdd | Osborne 200K floppy
+-k | 5.25in-kay-ssdd | Kaypro 200K floppy
+-k | 5.25in-kay-dsdd | Kaypro 400K floppy
+-k | 8in-ibm-sssd | IBM 250K floppy (std CP/M)
+-k | 8in-trs80-ssdd | TRS80 M2 600K floppy
+-k | 8in-nabu-dsdd | Nabu 1M floppy
 -k | hdmax | 32MG logical hard disk
 -w | do | use `do` as the wrapped image (wrapper images only)
 -w | po | use `po` as the wrapped image (wrapper images only)
 -w | nib | use `nib` as the wrapped image (wrapper images only)
 -b | n/a | make disk bootable, DOS 3.x only
+--blank | n/a | create pristine media, WOZ only
+--empty | n/a | zero all sectors
+--flux | CH list | tracks that should use flux timings, WOZ only
 
 ## Bootable Disks
 
@@ -79,7 +83,7 @@ In order to make a ProDOS or Pascal disk bootable, you have to copy the necessar
 
 The [WOZ format](https://applesaucefdc.com/woz/) is probably the best Apple II image type to work with, because it is widely supported, well defined, supports various metadata, and allows for  realistic emulation of disk access.  The decoded image types like DSK, or 2MG wrapped DSK, might be chosen if efficiency is important.  The NIB and 2MG wrapped NIB format are provided as a matter of historical interest.
 
-Some WOZ images are reproductions of real disk tracks with proprietary formats.  Such reproductions are created using, e.g., [Applesauce](https://applesaucefdc.com/). If the file system or track layout is non-standard, most operations with `a2kit`, apart from viewing tracks, will result in `unknown format`.
+Some WOZ images are reproductions of real disk tracks with proprietary formats.  Such reproductions are created using, e.g., [Applesauce](https://applesaucefdc.com/). If the file system or track layout is non-standard, most operations with `a2kit` will result in `unknown format`.  However, starting with v4, you can provide a file describing the proprietary format that will allow all operations to succeed, assuming the proprietary scheme falls within certain patterns.
 
 The IMD and TD0 formats originate from [ImageDisk](http://dunfield.classiccmp.org/img/) and Teledisk, respectively.  These formats can be used for CP/M and FAT file systems.  The IMG format can also be used for FAT disks.
 

@@ -10,9 +10,9 @@ You can retrieve information about the disk geometry using the `geometry` subcom
 a2kit geometry -d mydisk.imd
 ```
 
-This will produce a JSON string with two keys, `package` and `tracks`.  The `package` value is a string with the nominal disk diameter, such as `"5.25"`.  The `tracks` value is a list of track objects, each containing `cylinder`, `head`, `flux_code`, `nibble_code`, and `chs_map`.  The `cylinder` and `head` generally correspond to a geometric ordering, such as outer to inner.  The `chs_map` is the soft-sector address and size of each sector on the track, or the "geometric address" if the former is not applicable.
+This will produce a JSON string with keys `package`, `summary`, and `tracks`.  The `package` value is a string with the nominal disk diameter, such as `"5.25"`.  The summary contains counts pertaining to the whole disk.  The `tracks` value is a list of track objects, each of which may contain a `solution` object.  The `solution` value can also be `"blank"` or `"unsolved"`.
 
-For some image types, like IMD, the `geometry` subcommand should always succeed.  For others, like WOZ, the disk geometry cannot always be solved, e.g., there could be a proprietary soft-sectoring scheme.  In such cases `a2kit` will return an error.
+For some image types, like IMD, the `geometry` subcommand should always succeed.  For others, like WOZ, the disk geometry cannot always be solved automatically.  In such cases it is possible to supply format hints using the `--pro` argument.
 
 Information about the file system on a disk image is retrieved using the `stat` subcommand:
 
@@ -131,6 +131,10 @@ If you want to copy a track, you can only use `raw_track`, and the source buffer
 
 Track operations are only for image types that store the detailed track data.  If the image type does not have such data an error will be returned.
 
+## About Sector Addresses
+
+The way `a2kit` normally seeks addresses is by the CHS method.  This means we move to the geometric cylinder and head, and look for the given sector ID, ignoring other parts of the address.  However, it is possible, as discussed below, to supply extra information in order to handle arbitrary addressing.
+
 ## Sector Operations
 
 This allows you to read or write directly to physical sectors, without any need to identify a file system.  The `-f` argument is `<cylinder>,<head>,<sector>`.  For example
@@ -209,6 +213,16 @@ a2kit get -d mydisk.imd -t sec -f 0,0,2 # ambiguous
 ```
 
 When doing this sort of processing, it may be helpful to retrieve the disk geometry first (see above).
+
+## Seeking Proprietary Addresses
+
+You can find sectors (and therefore anything else) with proprietary addressing by defining a set of transformations between the standard addresses and the proprietary ones.  These transformations are part of the JSON description of the disk format that can be supplied using the `--pro` argument.
+
+To build the JSON, it is best to start with a standard one.  This can be generated from an image that supports proprietary formats (as of this writing NIB or WOZ) using the `geometry` subcommand with the `--abstract` flag.
+
+## Seeking Explicit Addresses
+
+You can find a sector by supplying an explicit hex code to search for.  This is done using the `--explicit` argument.
 
 ## Troubleshooting
 

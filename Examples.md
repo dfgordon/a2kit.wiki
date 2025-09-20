@@ -104,10 +104,14 @@ The following python module is a simple Python front-end.  This is used by some 
 '''Simple example of a Python front-end.  The backend interface is mirrored exactly.'''
 
 import subprocess
+import warnings
 
 def verify(beg_vers: tuple, end_vers: tuple):
     '''Exit if a2kit version falls outside range beg_vers..end_vers'''
-    vers = tuple(map(int, cmd(['-V']).decode('utf-8').split()[1].split('.')))
+    full_vers = cmd(['-V']).decode('utf-8').split()[1].split('-')
+    if len(full_vers) > 1:
+        warnings.warn("this is a prerelease ({})".format(full_vers[1]))
+    vers = tuple(map(int, full_vers[0].split('.')))
     if vers < beg_vers or vers >= end_vers:
         print("a2kit version outside range",beg_vers,"..",end_vers)
         exit(1)
@@ -133,7 +137,7 @@ This illustrates some low level copying.'''
 
 import sys
 import a2kit # front end, see above
-a2kit.verify((2,3,0),(4,0,0))
+a2kit.verify((4,0,0),(5,0,0))
 
 # Parse command line
 if len(sys.argv)!=3:
@@ -145,7 +149,7 @@ path_in = sys.argv[1]
 path_out = sys.argv[2]
 
 # Make a blank image, this sets up the track layout etc. for a Kaypro DSDD disk.
-a2kit.cmd(["mkdsk","-o","cpm2","-t","imd","-k","5.25in-kay4","-d", path_out])
+a2kit.cmd(["mkdsk","-o","cpm2","-t","imd","-k","5.25in-kay-dsdd","-d", path_out])
 
 # Copy the reserved track - it is on cylinder 0, side 0.
 # Kaypro DSDD has sectors 0-9 on side 0, sectors 10-19 on side 1
@@ -181,7 +185,7 @@ The bounding cylinder and head are *geometrically* ordered.'''
 import sys
 import json
 import a2kit # front end, see above
-a2kit.verify((3,0,0),(4,0,0))
+a2kit.verify((4,0,0),(5,0,0))
 
 # Parse command line
 if len(sys.argv)!=6:
@@ -198,7 +202,7 @@ try:
 except:
     search_pattern = list(map(ord,raw_patt))
 
-def search(dat: bytearray,chs,c,h):
+def search(dat: bytes,addr,c,h,s):
     matches = 0
     for i,val in enumerate(list(dat)):
         if search_pattern[matches]==val:
@@ -207,8 +211,8 @@ def search(dat: bytearray,chs,c,h):
             matches = 0
         if matches==len(search_pattern):
             print("match completed:")
-            print("  geometric CH =",[c,h])
-            print("  physical CHS =",[chs[0],chs[1],chs[2]])
+            print("  geometric CHS =",[c,h,s])
+            print("  physical addr =",addr)
             print("  offset =",hex(i+1-len(search_pattern)))
             matches = 0
 
@@ -222,9 +226,20 @@ for trk in geometry["tracks"]:
         search_range += str(h) + ".." + str(h+1) + ","
         search_range += str(sec_rng.start) + ".." + str(sec_rng.stop)
         dat = a2kit.cmd(["get","-d",img_path,"-t","sec","-f",search_range])
-        for chs in trk["chs_map"]:
-            if chs[2] in sec_rng:
-                search(dat[chs[3]*(chs[2]-sec_rng.start):chs[3]*(chs[2]-sec_rng.start+1)],chs,c,h)
+        if type(trk["solution"]) == dict:
+            addr_map = trk["solution"]["addr_map"]
+            size_map = trk["solution"]["size_map"]
+            addr_type = trk["solution"]["addr_type"]
+            for i in range(len(addr_map)):
+                l = size_map[i]
+                addr_str = addr_map[i]
+                s_idx = addr_type.find("S")
+                s = int(addr_str[s_idx*2:s_idx*2+2],16)
+                if s in sec_rng:
+                    search(dat[l*(s-sec_rng.start): l*(s-sec_rng.start+1)],addr_str,c,h,s)
+        else:
+            print("track was",trk["solution"])
+
 ```
 
 ## Convert Image Type
@@ -283,26 +298,23 @@ import subprocess
 import platform
 
 # simple front end for a2kit
-def get(args,txt=False):
-    '''run a2kit in a subprocess and return the output'''
-    compl = subprocess.run(["a2kit"]+args,capture_output=True,text=txt)
+def cmd(args, pipe_in=None, tolerant=False):
+    '''run a CLI command as a subprocess'''
+    compl = subprocess.run(['a2kit']+args,input=pipe_in,capture_output=True,text=False)
     if compl.returncode>0:
-        print(compl.stderr)
-        exit(1)
-    return compl.stdout
-def pipe(args,pipe_in,txt=False):
-    '''run a2kit with piped input and output, subcommand is first arg'''
-    compl = subprocess.run(["a2kit"]+args,input=pipe_in,capture_output=True,text=txt)
-    if compl.returncode>0:
-        return None,compl.stderr
+        if not tolerant:
+            raise ValueError(str(compl.stderr))
+        else:
+            return compl.stdout,compl.stderr
     return compl.stdout,None
 
 # check dependencies
 if tuple(map(int,platform.python_version_tuple())) < (3,8,0):
     print("requires python 3.8")
     exit(1)
-if tuple(map(int,get(["-V"],txt=True).split()[1].split('.'))) < (3,0,0):
-    print("requires a2kit 3.0")
+vers = tuple(map(int,cmd(["-V"])[0].decode('utf-8').split()[1].split('-')[0].split('.')))
+if  vers < (4,0,0) or vers >= (5,0,0):
+    print("a2kit version out of range")
     exit(1)
 
 # parse command line
@@ -323,10 +335,10 @@ if len(cleanstr)>0:
     exit(1)
 
 print("glob the disk image...")
-all_paths = get(["glob","-f","**","-d",dimg],txt=True)
+all_paths = cmd(["glob","-f","**","-d",dimg])[0]
 
 print("gather all file images...")
-all_files,err = pipe(["mget","-d",dimg],all_paths,txt=True)
+all_files,err = cmd(["mget","-d",dimg],all_paths,True)
 if err:
     print("mget failed")
     exit(1)
@@ -335,17 +347,17 @@ print("unpack and save...")
 all_files = json.loads(all_files)
 for file in all_files:
     print(file["full_path"])
-    file_data,err = pipe(["unpack","-t","auto"],bytearray(json.dumps(file),"utf8"))
+    file_data,err = cmd(["unpack","-t","auto"],bytearray(json.dumps(file),"utf8"),True)
     if file_data:
         fs_type = int(file["fs_type"],16)
         if file["file_system"] == "prodos" and fs_type == 0xfa:
-            file_data,err = pipe(["detokenize","-t","itok"],file_data)
+            file_data,err = cmd(["detokenize","-t","itok"],file_data,True)
         if file["file_system"] == "prodos" and fs_type == 0xfc:
-            file_data,err = pipe(["detokenize","-t","atok"],file_data)
+            file_data,err = cmd(["detokenize","-t","atok"],file_data,True)
         if file["file_system"] == "a2 dos" and fs_type & 0x7f == 1:
-            file_data,err = pipe(["detokenize","-t","itok"],file_data)
+            file_data,err = cmd(["detokenize","-t","itok"],file_data,True)
         if file["file_system"] == "a2 dos" and fs_type & 0x7f == 2:
-            file_data,err = pipe(["detokenize","-t","atok"],file_data)
+            file_data,err = cmd(["detokenize","-t","atok"],file_data,True)
     if err!=None:
         failures += [file["full_path"]+": "+str(err)]
     elif file_data:
