@@ -24,7 +24,11 @@ The produces a JSON string with standard keys `fs_name`, `label`, `users`, `bloc
 
 ## File Images and the `any` Type
 
-File images are a way of abstracting any file that could exist on the file systems that `a2kit` handles, including sparse files. When you want to specify that an item is a file image you use the `any` type. As an example, suppose we have a binary file named `thechip` containing the 4 byte sequence 6,5,0, and 2.  We can `get` the `any` representation using
+File images are the native `a2kit` representation of any file associated with any file system.  File images are being used under the hood all the time, even though you can often ignore this fact.  For the full specification see
+
+[File Image Spec](Specification)
+
+ When you want to specify that an item is a file image you use the `any` type. As an example, suppose we have a binary file named `thechip` containing the 4 byte sequence 6,5,0, and 2.  We can `get` the file image using
 
 ```shell
 a2kit get -f thechip -t any -d mydos33.dsk --indent 4
