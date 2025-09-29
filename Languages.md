@@ -26,6 +26,12 @@ CLI | LSP | Language | Key Path | Values | Notes
 ✓ | ✓ | Merlin | /version | Merlin 8, Merlin 16, Merlin 16+, Merlin 32 | select assembler
 ✓ | ✓ | Merlin | /flag/caseSensitive | ignore, info, warn, error | flag lower case mnemonics
 ✓ | ✓ | Merlin | /flag/unclosedFolds | ignore, info, warn, error | flag folds that are never closed
+✓ | ✓ | Merlin | /flag/unusedMacros | ignore, info, warn, error | flag macros that are never referenced
+✓ | ✓ | Merlin | /flag/unusedMacrosInContext | ignore, info, warn, error | flag macros defined in an include that are not referenced in the given context
+✓ | ✓ | Merlin | /flag/unusedLabels | ignore, info, warn, error | flag labels that are never referenced
+✓ | ✓ | Merlin | /flag/unusedLabelsInContext | ignore, info, warn, error | flag labels defined in an include that are not referenced in the given context
+✓ | ✓ | Merlin | /flag/missingEntries | ignore, info, warn, error | flag EXT labels for which no ENT is found
+✓ | ✓ | Merlin | /flag/dupMacLocs | ignore, info, warn, error | flag duplicate macro locals
 ✓ | ✓ | Merlin | /linker/detect | float | threshold for treatment as link commands
 |  | ✓ | Merlin | /completions/lowerCase |  true, false | use lower case in completions
 |  | ✓ | Merlin | /completions/ibas |  true, false | offer Integer BASIC addresses in completions
