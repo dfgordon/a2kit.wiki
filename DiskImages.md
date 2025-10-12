@@ -1,5 +1,7 @@
 # Disk Image Utilities
 
+This page deals mainly with files, for tracks and sectors see [Low Level](LowLevel).
+
 ## Creating Disks
 
 You can create a disk image using the `mkdsk` subcommand:
@@ -83,7 +85,7 @@ In order to make a ProDOS or Pascal disk bootable, you have to copy the necessar
 
 The [WOZ format](https://applesaucefdc.com/woz/) is probably the best Apple II image type to work with, because it is widely supported, well defined, supports various metadata, and allows for  realistic emulation of disk access.  The decoded image types like DSK, or 2MG wrapped DSK, might be chosen if efficiency is important.  The NIB and 2MG wrapped NIB format are provided as a matter of historical interest.
 
-Some WOZ images are reproductions of real disk tracks with proprietary formats.  Such reproductions are created using, e.g., [Applesauce](https://applesaucefdc.com/). If the file system or track layout is non-standard, most operations with `a2kit` will result in `unknown format`.  However, starting with v4, you can provide a file describing the proprietary format that will allow all operations to succeed, assuming the proprietary scheme falls within certain patterns.
+Some WOZ images are reproductions of real disk tracks with proprietary formats.  Such reproductions are created using, e.g., [Applesauce](https://applesaucefdc.com/). Proprietary formats can be handled starting with version 4, see [special formats](SpecialFormats).
 
 The IMD and TD0 formats originate from [ImageDisk](http://dunfield.classiccmp.org/img/) and Teledisk, respectively.  These formats can be used for CP/M and FAT file systems.  The IMG format can also be used for FAT disks.
 
@@ -113,11 +115,13 @@ To change the file type and sub-type,
 a2kit retype -f path/to/file -t sys -a 8192 -d mydisk.woz
 ```
 
-To lock or unlock a file,
+To change permissions or attributes,
 
 ```shell
-a2kit lock -f path/to/file -d mydisk.woz
-a2kit unlock -f path/to/file -d mydisk.woz
+# set a password (e.g. with CP/M v3)
+a2kit access -f path/to/file -d mydisk.woz --password abc123
+# remove delete permission if applicable to this FS
+a2kit access -f path/to/file -d mydisk.woz --no-delete
 ```
 
 ## Disk Directory

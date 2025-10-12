@@ -137,7 +137,7 @@ Track operations are only for image types that store the detailed track data.  I
 
 ## About Sector Addresses
 
-The way `a2kit` normally seeks addresses is by the CHS method.  This means we move to the geometric cylinder and head, and look for the given sector ID, ignoring other parts of the address.  However, it is possible, as discussed below, to supply extra information in order to handle arbitrary addressing.
+The way `a2kit` normally seeks addresses is by the CHS method.  This means we move to the geometric cylinder and head, and look for the given sector ID, sometimes ignoring other parts of the address.  However, it is possible, as discussed below, to supply extra information in order to handle arbitrary addressing.
 
 ## Sector Operations
 
@@ -220,9 +220,7 @@ When doing this sort of processing, it may be helpful to retrieve the disk geome
 
 ## Seeking Proprietary Addresses
 
-You can find sectors (and therefore anything else) with proprietary addressing by defining a set of transformations between the standard addresses and the proprietary ones.  These transformations are part of the JSON description of the disk format that can be supplied using the `--pro` argument.
-
-To build the JSON, it is best to start with a standard one.  This can be generated from an image that supports proprietary formats (as of this writing NIB or WOZ) using the `geometry` subcommand with the `--abstract` flag.
+See [special formats](SpecialFormats) for how to seek a proprietary address field.
 
 ## Seeking Explicit Addresses
 
@@ -231,8 +229,8 @@ You can find a sector by supplying an explicit hex code to search for.  This is 
 ## Troubleshooting
 
 * Don't confuse physical sectors with logical sectors.  Logical sectors are never referenced except through blocks.  See above for how Apple DOS blocks are defined.
-* Don't confuse geometric order with physical order.  Cylinder/head inputs are geometrically ordered.  Physical addresses are defined by each track's CHS map.
-* Sector access is not allowed for logical volumes, such as PO images.
+* Don't confuse geometric order with physical order.  Cylinder/head inputs are geometrically ordered.  Physical addresses are defined by each track's address map.
+* Sector access is sometimes not allowed for logical volumes, such as PO images.
 * CP/M reserved tracks are only accessible by sector.  The user area is accessible by either sector or block.
 * For FAT disks, the reserved, FAT, and root directory regions are only accessible by sector.  The data region is accessible by either sector or block.
 * Do not use sector access on an Apple DSK unless it is known to be DOS ordered.
