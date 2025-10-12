@@ -72,7 +72,7 @@ means the same as
 "capacity": [256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256]
 ```
 
-The keys that support this are `sync_trk_beg`, `sync_sec_end`, `sync_dat_end`, `capacity`, and `swap_nibs`.
+The keys that support this are `sync_trk_beg`, `sync_sec_end`, `sync_dat_end`, and `capacity`.
 
 ## Add a Zone
 
