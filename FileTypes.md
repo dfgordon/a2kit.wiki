@@ -2,7 +2,7 @@
 
 When using `get` and `put` for files, you have to specify a file type using `-t`.  This may be one of
 
-`auto`,`any`,`as`,`bin`,`txt`,`raw`,`rec`,`atok`,`itok`,`mtok`
+`auto`,`any`,`as`,`bin`,`txt`,`raw`,`rec`,`atok`,`atxt`,`itok`,`itxt`,`mtok`,`mtxt`
 
 Your choice affects how the data is packed in the allocation blocks and/or how the data is encoded.
 
