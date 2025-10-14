@@ -1,10 +1,34 @@
-# High Level File Types
+# File Types
 
-The following are the high level file types defined by `a2kit`.  Specifying one type or the other can affect how the data is packed in the allocation blocks and/or how the data is encoded.  Applicability to specific file systems is noted at the end of each section.
+When using `get` and `put` for files, you have to specify a file type using `-t`.  This may be one of
+
+`auto`,`any`,`as`,`bin`,`txt`,`raw`,`rec`,`atok`,`itok`,`mtok`
+
+Your choice affects how the data is packed in the allocation blocks and/or how the data is encoded.
+
+## Automatic
+
+`-t auto`
+
+Specifying `auto` tells `a2kit` you would like to use file system hints and/or contents to automatically discern the appropriate file type.
+
+## FileImage
+
+`-t any`
+
+The native file image used within `a2kit` is the only type that will preserve everything.  It is exposed as a JSON string.  It is quite complete in terms of file systems that `a2kit` explicitly handles.  The `pack` and `unpack` subcommands are used to manipulate it.  For details see the [low level](LowLevel) page.
+
+## AppleSingle
+
+`-t as`
+
+AppleSingle is a kind of file image developed by Apple.  It is exposed as a stream of bytes.  It handles ProDOS and MS-DOS files, as well as the resource forks that occur in Macintosh file systems.  It does not handle sparse structure.  If your operations are staying within `a2kit` you should prefer the `any` type.  If you need to interact with other tools you might need `as`.
 
 ## Raw Files
 
-The `raw` type treats a file's allocation blocks as a byte stream, with no interpretation at all.  If the file is sparse, `a2kit` will concatenate the allocated blocks (sparse files can be handled fully using the `any` type).  You can ask for the byte stream to be truncated at the EOF using the `--trunc` flag.  The exact effect of `--trunc` depends on how metadata is stored in the file system's directory.
+`-t raw`
+
+The `raw` type treats a file's allocation blocks as a byte stream, with no interpretation at all.  You can ask for the byte stream to be truncated at the EOF using the `--trunc` flag.  The exact effect of `--trunc` depends on how metadata is stored in the file system's directory.
 
 When a `raw` file is saved to a file system that maintains its own type codes (e.g. ProDOS), the file will be saved as text, regardless of contents.  This can be changed after the fact using the `retype` subcommand.
 
@@ -12,9 +36,9 @@ The `raw` type works with any file system.
 
 ## Binary Files
 
-The `a2kit` type code for a binary file is `bin`.
+`-t bin`
 
-Some file systems define a load-address.  When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the load-address is discarded.  As a result, for some file systems, the load-address has to be specified anew for each node in the pipeline.  You can pass the full information about a file through the pipeline using the `any` type, see the [low level](LowLevel) page.
+Some file systems define a load-address.  When working with binary files, `a2kit` passes only the data between pipeline nodes, i.e., the load-address is discarded (you could keep it by using `any`).  As a result, for some file systems, the load-address has to be specified anew for each node in the pipeline.
 
 The `bin` type works with any file system.
 
@@ -63,6 +87,8 @@ Merlin assembly language is specific to DOS and ProDOS.
 
 ## Sequential Text
 
+`-t txt`
+
 Text files on disk images may be encoded differently from those on the local file system.  For example, DOS 3.3 text files are negative ASCII and use carriage returns as line separators.  When using `get` and `put` the encoding is automatically converted if the file type is `txt`.  If you want to preserve the original encoding, use the `raw` type.  As an example,
 
 ```shell
@@ -81,19 +107,21 @@ Sequential text works with any file system.
 
 ## Random Access Text
 
-Random access text files have to be manipulated with the aid of a JSON representation which is assigned the abstract file type `rec` (records).  For example, to get a random access file from a ProDOS image use
+`-t rec`
+
+Random access text files can be loaded into a special JSON string as follows:
 
 ```shell
 a2kit get -f myrecords -t rec -d img.dsk
 ```
 
-For DOS 3.3 the record length has to be given:
+In some cases (like DOS 3.x, or non-standard ProDOS files) the record length has to be given:
 
 ```shell
 a2kit get -f myrecords -t rec -d img.dsk -l 127
 ```
 
-This will display a JSON string representing the file.  It might look something like this:
+The result might look something like this:
 
 ```json
 {
