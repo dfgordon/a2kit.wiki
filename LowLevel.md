@@ -4,7 +4,8 @@ This deals with low level disk operations and associated types.
 
 ## Disk Solutions
 
-You can retrieve information about the disk geometry using the `geometry` subcommand:
+When working with tracks and sectors, it is sometimes useful to first retrieve the disk geometry.
+You can do this using the `geometry` subcommand:
 
 ```shell
 a2kit geometry -d mydisk.imd
@@ -21,86 +22,6 @@ a2kit stat -d mydisk.imd
 ```
 
 The produces a JSON string with standard keys `fs_name`, `label`, `users`, `block_size`, `block_beg`, `block_end`, and `free_blocks`.  There is also a `raw` key whose value is either `null` or a further object dependent on the file system.  For CP/M this will be the disk parameter block (DPB).  For FAT file systems this will be the BIOS parameter block (BPB).  This can return an error in cases where a proprietary, or unsupported, file system is on the disk.
-
-## File Images and the `any` Type
-
-File images are the native `a2kit` representation of any file associated with any file system.  File images are being used under the hood all the time, even though you can often ignore this fact.  For the full specification see
-
-[File Image Spec](Specification)
-
- When you want to specify that an item is a file image you use the `any` type. As an example, suppose we have a binary file named `thechip` containing the 4 byte sequence 6,5,0, and 2.  We can `get` the file image using
-
-```shell
-a2kit get -f thechip -t any -d mydos33.dsk --indent 4
-```
- 
-Assuming console output, this would display
-
-```json
-{
-    "fimg_version": "2.1.0",
-    "file_system": "a2 dos",
-    "chunk_len": 256,
-    "eof": "",
-    "fs_type": "04",
-    "aux": "",
-    "access": "",
-    "accessed": "",
-    "created": "",
-    "modified": "",
-    "version": "",
-    "min_version": "",
-    "full_path": "thechip",
-    "chunks": {
-        "0": "00030400060500020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
-    }
-}
-```
-
-For DOS, most of the metadata is empty.  In this case there is only one "chunk," but generally there could be many.  The same file retrieved from ProDOS would look different:
-
-```json
-{
-    "fimg_version": "2.1.0",
-    "file_system": "prodos",
-    "chunk_len": 512,
-    "eof": "040000",
-    "fs_type": "06",
-    "aux": "0003",
-    "access": "E3",
-    "accessed": "",
-    "created": "842D1C0A",
-    "modified": "842D1C0A",
-    "version": "24",
-    "min_version": "00",
-    "full_path": "thechip",
-    "chunks": {
-        "0": "0605000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
-    }
-}
-```
-
-A few things to note:
-
-* The file image is pure JSON, it can be processed with any JSON parser.
-* Most value fields are hex strings.  The interpretation of metadata depends on the file system, but wherever possible, the bytes are in direct correspondence with what is stored on disk.
-* For DOS 3.3, the starting address and length of the data are in the first two words of chunk 0.  This is a characteristic of the file system, *not* the file image representation.
-* For ProDOS, the starting address is in the `aux` value, and the length is in the `eof` value.
-* The chunk keys do not have to be in any kind of sequence, or even be numbers.  The file system implementation must know how to interpret its own keys.  Generally sequential files will have keys in an unbroken sequence, while sparse files will have "missing" keys.
-* The `full_path` must start at the root directory. Leading slashes (FAT), user numbers (CP/M), and volume names (ProDOS) are optional.
-
-You can pass file images through the `a2kit` pipeline the same as any other object, but when writing it is required that the `file_system` key match the file system found on the disk image.  You can use an `unpack` node to work around this requirement:
-
-```shell
-# the following is an error because Apple is on the left and MS-DOS is on the right
-a2kit get -f apple_fimg.json | a2kit put -d msdos.imd -t any -f myfile
-# inserting the unpack node and committing to a type allows the copy to proceed
-a2kit get -f apple_fimg.json | a2kit unpack -t txt | a2kit put -d msdos.imd -t txt -f myfile.txt
-```
-
-## Chunk or Block?
-
-The "chunks" that appear in a file image are nearly identical to the file system's allocation blocks.  The only difference is that a chunk number is purely abstract, whereas a block number corresponds to a definite location on disk.  The way the chunk numbers get mapped to physical sectors will depend on the particular disk the file image is restored to.
 
 ## Track Operations
 

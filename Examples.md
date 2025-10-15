@@ -6,7 +6,7 @@
 
 ## Make Bootable ProDOS Disk
 
-This is a shell session to create a ProDOS disk with an Applesoft greeting program.  For the moment, suppose that the Applesoft source code `startup.bas` and the [file images](https://github.com/dfgordon/a2kit/wiki/LowLevel#file-images-and-the-any-type) for `PRODOS` and `BASIC.SYSTEM` are already in the working directory.
+This is a shell session to create a ProDOS disk with an Applesoft greeting program.  For the moment, suppose that the Applesoft source code `startup.bas` and the [file images](Specification) for `PRODOS` and `BASIC.SYSTEM` are already in the working directory.
 
 ```shell
 # first create the disk

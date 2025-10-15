@@ -208,7 +208,7 @@ Finally, there is a universal file representation, or *file image*, with the typ
 a2kit get -f somefile -t any -d mydisk.woz
 ```
 
-See the [low level](LowLevel) page for more on file images.
+See the [spec page](Specification) for more on file images.
 
 Note that `get` is always the start of the pipeline, barring input redirection.
 

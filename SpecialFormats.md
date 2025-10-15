@@ -15,13 +15,13 @@ There is no attempt here to defeat copy protection.  It is possible to do the op
 
 We do not pretend to handle every possible special format, the ones we can handle must follow a certain pattern.
 
-To enable a special format, provide `a2kit` with a JSON string that describes the special format.  Once this is provided, all operations are carried out the same as with any other disk.  As an example, if we put the format string in a file `special.fmt.json`, we could view a directory with
+To enable a special format, provide `a2kit` with a JSON string that describes the special format.  As an example, if we put the format string in a file `special.fmt.json`, we could create a disk in this format with
 
 ```shell
-a2kit catalog -d special.woz --pro special.fmt.json
+a2kit mkdsk --pro special.fmt.json -d special.woz -o dos33 -v 254 -t woz2
 ```
 
-If there is no file system, as often happens with games, one can still decode sectors.
+All other manipulations are carried out the same way, simply provide the `--pro` argument.  In general, this disk is "protected" because standard DOS will not be able to interpret it.  In fact, other `a2kit` users will not be able to interpret it either, unless you provide the format file, or they "crack" it themselves.
 
 Preparing the JSON string involves the following:
 
@@ -35,7 +35,7 @@ These may be further broken up into
 * seeking
 * physical zone
 
-Of less importance, but also allowed for, are custom synchronization bits.
+Custom synchronization bits are also allowed for.
 
 ## Examples
 

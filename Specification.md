@@ -2,11 +2,88 @@
 
 This provides specifications for various serialized objects that are either generated or consumed by `a2kit`.
 
-## File Image
+## File Image Informal Description
 
-The file system layer relies on having a common description of a file, in all its details, that works for any supported file system.  This is the `FileImage` structure.  Its JSON serialization is described below.
+The `a2kit` file system layer relies on having a common description of a file, in all its details, that works for any supported file system.  This is the `FileImage` structure.  It is exposed to the user as a JSON string.  File images are being used under the hood all the time, even though you can often ignore this fact.
 
 One may wonder, why not use AppleSingle as the native file image?  Actually, AppleSingle falls far short of what we want to capture.  It does not allow for sparse structure, nor does it handle CP/M, nor does it handle Pascal. It does not strictly handle Apple DOS 3.x, although `a2kit` will make it appear that it does, by inserting a ProDOS transformation.
+
+When you want to specify that an item is a file image you use the `any` type. As an example, suppose we have a binary file named `thechip` containing the 4 byte sequence 6,5,0, and 2.  We can `get` the file image using
+
+```shell
+a2kit get -f thechip -t any -d mydos33.dsk --indent 4
+```
+ 
+Assuming console output, this would display
+
+```json
+{
+    "fimg_version": "2.1.0",
+    "file_system": "a2 dos",
+    "chunk_len": 256,
+    "eof": "",
+    "fs_type": "04",
+    "aux": "",
+    "access": "",
+    "accessed": "",
+    "created": "",
+    "modified": "",
+    "version": "",
+    "min_version": "",
+    "full_path": "thechip",
+    "chunks": {
+        "0": "00030400060500020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+}
+```
+
+For DOS, most of the metadata is empty.  In this case there is only one "chunk," but generally there could be many.  The same file retrieved from ProDOS would look different:
+
+```json
+{
+    "fimg_version": "2.1.0",
+    "file_system": "prodos",
+    "chunk_len": 512,
+    "eof": "040000",
+    "fs_type": "06",
+    "aux": "0003",
+    "access": "E3",
+    "accessed": "",
+    "created": "842D1C0A",
+    "modified": "842D1C0A",
+    "version": "24",
+    "min_version": "00",
+    "full_path": "thechip",
+    "chunks": {
+        "0": "0605000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+}
+```
+
+First let us note a few things about "chunks":
+
+* A chunk represents the data from a file system allocation block. Chunks are identified using an abstract chunk key, which determines the relative ordering of the chunks.
+* Unlike blocks, chunks are not tied to a specific sector or set of sectors on the disk.
+* The chunk keys do not have to be in any kind of sequence, or even be numbers.  The file system implementation must know how to interpret its own keys.
+* Generally sequential files will have keys in an unbroken sequence, while sparse files will have "missing" keys.
+
+A few other things to note:
+
+* Most value fields are hex strings.  The interpretation of metadata depends on the file system, but wherever possible, the bytes are in direct correspondence with what is stored on disk.
+* For DOS 3.3, the starting address and length of the data are in the first two words of chunk 0.  This is a characteristic of the file system, *not* the file image representation.
+* For ProDOS, the starting address is in the `aux` value, and the length is in the `eof` value.
+* The `full_path` must start at the root directory. Leading slashes (FAT), user numbers (CP/M), and volume names (ProDOS) are optional.
+
+You can pass file images through the `a2kit` pipeline the same as any other object, but when writing it is required that the `file_system` key match the file system found on the disk image.  You can use an `unpack` node to work around this requirement:
+
+```shell
+# the following is an error because Apple is on the left and MS-DOS is on the right
+a2kit get -f apple_fimg.json | a2kit put -d msdos.imd -t any -f myfile
+# inserting the unpack node and committing to a type allows the copy to proceed
+a2kit get -f apple_fimg.json | a2kit unpack -t txt | a2kit put -d msdos.imd -t txt -f myfile.txt
+```
+
+## File Image Specification
 
 ### Overall Structure
 
