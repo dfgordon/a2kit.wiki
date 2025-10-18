@@ -1,17 +1,11 @@
 ## Overview
 
-<style>
-  table,th,td {
-    border-style: hidden;
-  }
-</style>
-
-<table>
+<table style="border-style: hidden;">
 <tr>
-<td>
+<td style="border-style: hidden;">
 The a2kit package consists of a command line interface (CLI), a few language servers, and a rust library.  It manipulates retro disk images, file systems, and languages.  The emphasis is on Apple II, but other platforms like IBM PC and selected CP/M are supported.  The package is designed to work with a wide range of modern platforms.  Prebuilt executables are maintained for Linux, Mac, and Windows.
 </td>
-<td width=128><img src="a2kit-logo.png"></td>
+<td width=128 style="border-style: hidden;"><img src="a2kit-logo.png"></td>
 </tr>
 </table>
 
