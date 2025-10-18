@@ -1,6 +1,13 @@
 ## Overview
 
-The `a2kit` package consists of a command line interface (CLI), a few language servers, and a [rust](https://rust-lang.org) library.  It manipulates retro disk images, file systems, and languages.  The emphasis is on Apple II, but other platforms like IBM PC and selected CP/M are supported.  The package is designed to work with a wide range of modern platforms.  Prebuilt executables are maintained for Linux, Mac, and Windows.
+<table>
+<tr>
+<td>
+The a2kit package consists of a command line interface (CLI), a few language servers, and a rust library.  It manipulates retro disk images, file systems, and languages.  The emphasis is on Apple II, but other platforms like IBM PC and selected CP/M are supported.  The package is designed to work with a wide range of modern platforms.  Prebuilt executables are maintained for Linux, Mac, and Windows.
+</td>
+<td width=128><img src="a2kit-logo.png"></td>
+</tr>
+</table>
 
 ## Scope
 
