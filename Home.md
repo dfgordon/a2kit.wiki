@@ -1,5 +1,11 @@
 ## Overview
 
+<style>
+  table,th,td {
+    border-style: hidden;
+  }
+</style>
+
 <table>
 <tr>
 <td>
