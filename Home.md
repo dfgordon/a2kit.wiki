@@ -11,7 +11,7 @@ The a2kit package consists of a command line interface (CLI), a few language ser
 
 ## Scope
 
-This wiki applies to `a2kit` version 4.0.0.
+This wiki applies to `a2kit` version 4.1.0.
 
 ## Install
 
@@ -42,6 +42,10 @@ To get help for a subcommand, e.g. `mkdsk`, use
 ```shell
 a2kit mkdsk --help
 ```
+
+## Smart Copy
+
+For some users the `cp` subcommand may be all that is needed, e.g. `a2kit cp mydisk.woz/hello .` will extract the `HELLO` program to the working directory and put it in a readable format.  All such transformations are invertible, i.e., `a2kit cp hello mydisk.woz` also works.  Glob patterns such as `a2kit cp mydisk.woz/* .` are fully supported, only remember you may have to play with quotes or escapes depending on the shell.
 
 ## General Principle
 

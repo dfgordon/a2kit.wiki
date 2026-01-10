@@ -84,7 +84,7 @@ The result might look something like this:
 
 ```json
 {
-    "a2kit_type": "rec",
+    "fimg_type": "rec",
     "record_length": 127,
     "records": {
         "5": ["field1","field2"],

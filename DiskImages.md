@@ -89,6 +89,22 @@ Some WOZ images are reproductions of real disk tracks with proprietary formats. 
 
 The IMD and TD0 formats originate from [ImageDisk](http://dunfield.classiccmp.org/img/) and Teledisk, respectively.  These formats can be used for CP/M and FAT file systems.  The IMG format can also be used for FAT disks.
 
+## Smart Copy
+
+The simplest way to copy files is with the `cp` subcommand.  Unlike the rest of the `a2kit` CLI this uses positional arguments and will make some assumptions about what the user wants.  The syntax is the same as the `cp` command familiar to linux users, e.g. `a2kit cp report1.txt report2.txt myimage.imd` copies two text files to a disk image.  There are differences of semantics as follows:
+
+* disk images are treated as if they were a directory
+    - the image can sit in the middle of a path, e.g. `/path/to/myimage.td0/prog/calc.bas`
+* each file will be analyzed and possibly transformed to be readable at the destination
+    - this transformation is always invertible, i.e., the reverse copy will undo it
+* glob patterns work with the following caveats
+    - shell expansions work as usual if there is no disk image in the path
+    - a2kit will perform its own glob expansion for patterns *inside* the disk image
+    - it may be necessary to use quotes or escapes to suppress the shell expansion
+* as usual a2kit forbids overwriting
+
+The copy works for image-to-host, host-to-image, and image-to-image copies.
+
 ## Converting Images
 
 There is no sub-command for this, but it can be done in two easy steps.  See [Examples](Examples).
