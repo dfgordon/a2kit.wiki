@@ -4,6 +4,32 @@
 * a2kit must be installed and in the path
 * Some examples require Python 3.8 or higher be installed and in the path
 
+## Smart Copy
+
+The simplest way to shuttle files around is with the smart copy.  It is designed to give you what you most likely expect with minimal typing.
+
+* extract file from disk image
+    - `a2kit cp /path/to/dimg.woz/basic.system /path/to/destination/directory`
+* extract matching files from disk image
+    - `a2kit cp "/path/to/dimg.woz/*.system" .`
+    - using dot-notation to specify current directory as target
+    - double-quotes suppress the *bash* glob expansion so that a2kit receives the `*`
+* recursive file extraction
+    - `a2kit cp "/path/to/dimg.woz/apps/**" .`
+    - all files go to the same destination directory
+* write file to disk image with new name
+    - `a2kit cp /path/to/myfile.txt /path/to/myimg.2mg/myfile`
+    - with apple disks you may want to suppress the filename extension
+* write matching files to disk image
+    - `a2kit cp /path/to/*.txt /path/to/myimg.2mg`
+    - in this case do *not* suppress the shell's glob expansion
+* handle the load address
+    - `a2kit cp -a 768 /path/to/mybinary /path/to/myimg.2mg`
+    - only for host-to-image with some apple files
+* copy from one disk image to another
+    - `a2kit cp /path/to/img1.woz/*.system /path/to/img2.woz`
+    - may require the file systems to match
+
 ## Make Bootable ProDOS Disk
 
 This is a shell session to create a ProDOS disk with an Applesoft greeting program.  For the moment, suppose that the Applesoft source code `startup.bas` and the [file images](Specification) for `PRODOS` and `BASIC.SYSTEM` are already in the working directory.
@@ -270,7 +296,7 @@ What is going on under the hood is that by using blocks, we force `a2kit` to sol
 
 ## Just get the files!
 
-If you want something that extracts files with minimal user input, try this script, all it needs is a source and destination.  Front end is built-in.
+This script was developed before the smart copy was implemented.  However it may still be useful because it can recreate the directory structure of the source at the destination, which the smart copy cannot yet do.
 
 ```python
 '''Easily extract files from a variety of retro disk images.

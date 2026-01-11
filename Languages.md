@@ -107,7 +107,7 @@ Level | Transformations
 2 | delete unnecessary lines
 3 | combine lines where possible, minify ampersands
 
-For self-contained Applesoft programs without ampersands, level 3 should be perfectly safe.  If there is external code that references line numbers, levels 2 and 3 are unsafe.  If your ampersand parser does something unusual, level 3 is unsafe.
+For self-contained Applesoft programs without ampersands, level 3 should be perfectly safe.  If there is external code that references line numbers, levels 2 and 3 are unsafe, but can be guarded with `--extern`.  If your ampersand parser does something unusual, level 3 is unsafe.
 
 ## Tokenization
 
