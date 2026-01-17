@@ -17,18 +17,34 @@ The simplest way to shuttle files around is with the smart copy.  It is designed
 * recursive file extraction
     - `a2kit cp "/path/to/dimg.woz/apps/**" .`
     - all files go to the same destination directory
-* write file to disk image with new name
-    - `a2kit cp /path/to/myfile.txt /path/to/myimg.2mg/myfile`
-    - with apple disks you may want to suppress the filename extension
 * write matching files to disk image
     - `a2kit cp /path/to/*.txt /path/to/myimg.2mg`
     - in this case do *not* suppress the shell's glob expansion
 * handle the load address
     - `a2kit cp -a 768 /path/to/mybinary /path/to/myimg.2mg`
     - only for host-to-image with some apple files
-* copy from one disk image to another
-    - `a2kit cp /path/to/img1.woz/*.system /path/to/img2.woz`
-    - may require the file systems to match
+* file extensions and Apple disks
+    - `a2kit cp /path/to/myfile.txt ./myimg.2mg`
+    - `a2kit cp /path/to/myfile.txt ./myimg.2mg/myfile`
+    - these will do the same thing because the smart copy omits some extensions on Apple disks automatically
+
+Actually, some of the quotes in the above examples are not strictly necessary, but they may help clarify which entity supplies the expansion.
+
+## Shell Wizardry
+
+You can use the pipeline more effectively if you know your shell.  As an example, suppose you want to delete all `.txt` files on a disk image.  Here is how to do it in PowerShell:
+
+```ps1
+a2kit glob -d disk.td0 -f *.txt | ConvertFrom-Json | % {a2kit del -d disk.td0 -f $_}
+```
+
+For something more interesting suppose you want to extract all `.txt` files from all IMD images in the working directory.  The PowerShell command for this would be
+
+```ps1
+a2kit cp ((ls *.imd).Name | % {$_+'/*.txt'}) .
+```
+
+Notice how this combines a shell expansion with an `a2kit` expansion.
 
 ## Make Bootable ProDOS Disk
 

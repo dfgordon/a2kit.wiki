@@ -95,6 +95,9 @@ The simplest way to copy files is with the `cp` subcommand.  Unlike the rest of 
 
 * disk images are treated as if they were a directory
     - the image can sit in the middle of a path, e.g. `/path/to/myimage.td0/prog/calc.bas`
+* ProDOS volume names
+    - leading single slash means match any volume name, e.g. `/path/to/myimage.woz/startup`
+    - leading double slash means match the given volume name, e.g. `/path/to/myimage.woz//volume.name/startup`
 * each file will be analyzed and possibly transformed to be readable at the destination
     - this transformation is always invertible, i.e., the reverse copy will undo it
 * glob patterns work with the following caveats
