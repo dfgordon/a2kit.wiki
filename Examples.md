@@ -51,13 +51,10 @@ Notice how this combines a shell expansion with an `a2kit` expansion.
 This is a shell session to create a ProDOS disk with an Applesoft greeting program.  For the moment, suppose that the Applesoft source code `startup.bas` and the [file images](Specification) for `PRODOS` and `BASIC.SYSTEM` are already in the working directory.
 
 ```shell
-# first create the disk
+# first create the disk image
 a2kit mkdsk -o prodos -t woz2 -v demo -d demo.woz
-# put the system file images on the disk
-a2kit put -f prodos -t any -d demo.woz < prodos.json
-a2kit put -f basic.system -t any -d demo.woz < basic.system.json
-# tokenize and put the greeting program
-a2kit tokenize -t atxt -a 2049 < startup.bas | a2kit put -t atok -f startup -d demo.woz
+# put the startup files on the new disk image
+a2kit cp prodos.json basic.system.json startup.bas demo.woz
 ```
 
 The source code `startup.bas` can be created in any text editor.  As an example we might have
@@ -70,8 +67,7 @@ The source code `startup.bas` can be created in any text editor.  As an example 
 The file images can be obtained from another disk image containing the actual files.  For example, if you already have a bootable disk image `legit.woz`, you can create the `PRODOS` file image like this:
 
 ```shell
-cd /path/to/my/file/images
-a2kit get -f prodos -t any -d legit.woz > prodos.json
+a2kit get -f prodos -t any -d /path/to/disks/legit.woz > /path/to/files/prodos.json
 ```
 
 ## Search for Files
@@ -92,13 +88,14 @@ a2kit glob -d adventures.po -f "fantasy/**/orc"
 
 will all find orcs anywhere in the `fantasy` directory.
 
-## PowerShell Example
+## Building a Project
 
-Here is a PowerShell script that deploys BASIC and assembly language files to a disk image.  This could be used, e.g., to accelerate a workflow where files are updated in a modern editor, and tested in an emulator.
+Here is a PowerShell script that builds a BASIC + Merlin project to a disk image.
+For this to succeed, the `Merlin32` cross-assembler must be installed and in the path.
 
 ```ps1
-# PowerShell script deploying files to a disk image.
-# This would be run from the local project directory.
+# PowerShell script to build and deploy to disk image.
+# This would be run from the host project directory.
 # PS 7.4 doesn't need native wrappers anymore...hooray!
 # (following is a directive)
 
@@ -115,28 +112,52 @@ if ([Version]$a2kit_vers -lt [Version]$min_a2kit_vers) {
 Set-Variable ErrorActionPreference "Stop"
 Set-Variable PSNativeCommandUseErrorActionPreference $true
 
-# Suppose we have a logical hard drive we are mounting in the emulator:
-Set-Variable dimg ($env:USERPROFILE + "\OneDrive\path\to\DISKS\emulatorHD.po")
-# Setup lists of files we want to move
-Set-Variable prodosPath "programming/merlin/myproject/"
-Set-Variable asmFiles @("myasm.s","mymacs.s","mymod.s")
-Set-Variable basicFiles @("mymain","myutil")
-# Overwriting is not allowed, so do precleaning.
-foreach ($f in ($basicFiles + $asmFiles)) {
-    try { a2kit delete -d $dimg -f ($prodosPath + $f) } catch { Write-Warning ("no pre-existing " + $f) }
-}
-# Loop over the files and move them.
-foreach ($f in $asmFiles) {
-    a2kit get -f $f | a2kit tokenize -t mtxt | a2kit put -d $dimg -f ($prodosPath + $f) -t mtok
-}
-foreach ($f in $basicFiles) {
-    a2kit get -f ($f + ".bas") | a2kit tokenize -a 2049 -t atxt | a2kit put -d $dimg -f ($prodosPath + $f) -t atok
-}
-# Catalog the project directory so we can see if it looks alright
-a2kit catalog -d $dimg -f $prodosPath
-```
+# Edit values in this block for your case
+#-------------------------------------------------------------------------
+# Path on host where disk image will be created
+$dimg = "build/project.woz"
+# Path on the host where Merlin macros are found
+$macroPath = "."
+# Setup lists of files we want to move as tuples of (path,address), omit file extensions
+$asmFiles = @(
+    [Tuple]::Create("bin1","32768"),
+    [Tuple]::Create("bin2","32768")
+)
+$basicFiles = @(
+    [Tuple]::Create("program1","2049"),
+    [Tuple]::Create("program2","2049")
+)
+#-------------------------------------------------------------------------
 
-If you wanted to cross-assemble you would replace the Merlin tokenization step with the cross-assembler, then `a2kit put` with `-t bin`.
+# Create or clean build directory
+if (!(Test-Path ./build)) {
+    mkdir ./build
+} else {
+    Remove-Item ./build/*
+}
+
+# Create disk image
+a2kit mkdsk -d $dimg -t woz2 -o prodos -v project -k 5.25in-apple-16
+
+# Assemble and deploy Merlin sources
+foreach ($f in $asmFiles) {
+    $basename = $f.item1
+    $addr = $f.item2
+    Merlin32 $macroPath ($basename + ".S")
+    a2kit get -f $basename | a2kit put -d $dimg -f $basename -t bin -a $addr
+    Move-Item $basename build/$basename
+}
+
+# Tokenize and deploy BASIC sources
+foreach ($f in $basicFiles) {
+    $basename = $f.item1
+    $addr = $f.item2
+    a2kit get -f ($basename + ".bas") | a2kit tokenize -a $addr -t atxt | a2kit put -d $dimg -f $basename -t atok
+}
+
+# Catalog the disk image so we can see if it looks alright
+a2kit catalog -d $dimg
+```
 
 ## Python Front End
 

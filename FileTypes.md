@@ -50,7 +50,7 @@ Further details depend on the file system.
 
 ## Sequential Text (`txt`)
 
-Text files on disk images may be encoded differently from those on the local file system.  For example, DOS 3.3 text files are negative ASCII and use carriage returns as line separators.  When using `get` and `put` the encoding is automatically converted if the file type is `txt`.  If you want to preserve the original encoding, use the `raw` type.  As an example,
+Text files on disk images may be encoded differently from those on the host file system.  For example, DOS 3.3 text files are negative ASCII and use carriage returns as line separators.  When using `get` and `put` the encoding is automatically converted if the file type is `txt`.  If you want to preserve the original encoding, use the `raw` type.  As an example,
 
 ```shell
 a2kit get -f mytext -t txt -d img.dsk
@@ -99,13 +99,13 @@ Notice the record numbers do not have to be in any sequence or order.  This stru
 a2kit get -f myrecords -t rec -d img.dsk -l 127 | a2kit put -f myrecords -t rec -d img.po
 ```
 
-If you want to `put` a local file as random access text, it must be in the JSON representation.  N.b. this is different from the other basic file types where the source can be a simple binary or text file.
+If you want to store a random access text file on the host file system, it must be in the JSON representation.
 
 Random access text works with DOS and ProDOS.  `a2kit` does not yet support CP/M random access text files.  You can, however, use the `any` type to manipulate an arbitrary sparse file, including on CP/M.
 
 ## BASIC Language Files
 
-BASIC is an interpreted language, but the representation on an Apple II disk is usually tokenized, i.e., keywords and other symbols are represented by a single byte.  This byte is chosen to have no overlap with whatever text encoding is chosen.  When processing BASIC files you have to know whether you are dealing with a "source" file (almost always this will be found on the local file system, and not on a disk image), or a tokenized file.  The `a2kit` type codes are as follows:
+BASIC is an interpreted language, but the representation on an Apple II disk is usually tokenized, i.e., keywords and other symbols are represented by a single byte.  This byte is chosen to have no overlap with whatever text encoding is chosen.  When processing BASIC files you have to know whether you are dealing with a "source" file (almost always this will be found on the host file system, and not on a disk image), or a tokenized file.  The `a2kit` type codes are as follows:
 
 BASIC | format | type code
 ------|--------|----------
@@ -114,7 +114,7 @@ Applesoft | tokens | atok
 Integer | source | itxt
 Integer | tokens | itok
 
-It is important to realize `a2kit` will not automatically tokenize the source or detokenize the tokens.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages) for examples.
+It is important to realize `put` will not automatically tokenize the source, and `get` will not automatically detokenize the tokens. See [Languages](Languages) for further discussion, or if you want to be spared such details, use `a2kit cp`.
 
 Applesoft and Integer BASIC are specific to DOS and ProDOS.
 
@@ -124,11 +124,11 @@ Some assembly language source files, notably Merlin, are "tokenized" in the sens
 
 Assembler | format | type code
 ------|--------|----------
-Merlin | local source | mtxt
-Merlin | disk image source | mtok
+Merlin | source file on host | mtxt
+Merlin | source file on disk image | mtok
 Merlin | assembled executable | bin
 
-Just as with BASIC program files, `a2kit` will not automatically "tokenize" local source files or "detokenize" source files taken from a disk image.  You have to insert a pipeline node if you want to do this.  See [Languages](Languages) for examples.
+Just as with BASIC program files, translations are not always automatic, see above.
 
 Merlin assembly language is specific to DOS and ProDOS.
 

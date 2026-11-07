@@ -204,7 +204,7 @@ The particular keys in the `meta` object depend on the file system.
 You can get file data from a disk image using the `get` subcommand:
 
 ```shell
-a2kit get -f subdir/program1 -t atok -d localdir/localfile.dsk
+a2kit get -f path/on/image/program1 -t atok -d path/on/host/mydisk.dsk
 ```
 
 The type of the file is given by the `-t` argument, which in this example has the value `atok`, corresponding to tokenized Applesoft.  The `-d` argument tells `a2kit` that the file is within a disk image, rather in the regular file system.  One has to keep straight that the `-f` argument is a path *inside* the disk image, while `-d` is the path to the disk image itself.  The output is the tokenized code.  In this example it is displayed to the console as a hex dump.  If the output is redirected it will contain the raw binary.
@@ -212,13 +212,13 @@ The type of the file is given by the `-t` argument, which in this example has th
 Other types are handled similarly, e.g., to get a binary file:
 
 ```shell
-a2kit get -f subdir/binary1 -t bin -d mydisk.dsk
+a2kit get -f path/on/image/binary1 -t bin -d path/on/host/mydisk.dsk
 ```
 
-This also will display a hex dump on the console, or write raw binary to a file or other pipeline node.  For more on handling of specific file types, see the file types page.  When you `get` a file from the regular file system (perhaps call this a "local" file), the only argument is the path:
+This also will display a hex dump on the console, or write raw binary to a file or other pipeline node.  For more on handling of specific file types, see the file types page.  When you `get` a file from the host file system, the only argument is the path:
 
 ```shell
-a2kit get -f some/local/file
+a2kit get -f some/host/file
 ```
 
 Finally, there is a universal file representation, or *file image*, with the type `any`.  No matter what the file is, you can always do this:
@@ -229,14 +229,12 @@ a2kit get -f somefile -t any -d mydisk.woz
 
 See the [spec page](Specification) for more on file images.
 
-Note that `get` is always the start of the pipeline, barring input redirection.
-
 ## Putting Single Files
 
 You can store a file in a disk image using the `put` subcommand.  It works analogously to `get`:
 
 ```shell
-a2kit put -f subdir/binary1 -t bin -a 768 -d localdir/localfile.dsk
+a2kit put -f path/on/image/binary1 -t bin -a 768 -d path/on/host/mydisk.dsk
 ```
 
 The load address option (`-a`) is needed for Apple binaries.  Note that `put` is always the end of the pipeline.
@@ -309,7 +307,7 @@ a2kit glob -d disk.po -f "**" | a2kit mget -d disk.po | a2kit mput -d otherdisk.
 
 This works as long as there are no duplicate file names.
 
-If the source of the data is local, you can use `pack` to create file images, e.g.
+If the data is on the host file system, you can use `pack` to create file images, e.g.
 
 ```shell
 a2kit get -f doc.txt | a2kit pack -f 4:doc.txt -t txt --os cpm2
@@ -325,7 +323,7 @@ In the above examples, we assumed the user knows the desired file type.  Sometim
 a2kit get -d disk.woz -t auto -f mystery
 ```
 
-If the file image is local this can be done as follows:
+If you have a file image on the host this can be done as follows:
 
 ```shell
 a2kit get -f mystery.json | a2kit unpack -t auto

@@ -11,7 +11,7 @@ The a2kit package consists of a command line interface (CLI), a few language ser
 
 ## Scope
 
-This wiki applies to `a2kit` version 4.1.0.
+This wiki applies to `a2kit` version 4.4.x.
 
 ## Install
 
@@ -27,7 +27,8 @@ This wiki applies to `a2kit` version 4.1.0.
   - For scripting you only need the CLI.  It is designed to be serviceable as a subprocess.
 
 * Language Servers
-  - The language servers are installed along with the CLI.  They are used by some editors to provide language support.
+  - The servers are installed alongside the CLI if and only if you use `cargo`.
+  - Specific editor clients can have their own policy about how the servers should be installed.
 
 ## Using CLI Help
 

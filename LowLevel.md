@@ -74,7 +74,7 @@ You can also write a sector by pipelining some data into `put`:
 
 ```shell
 # dangerous operation
-a2kit get -f some_local_file | a2kit put -t sec -f 17,0,1 -d mydos33.woz
+a2kit get -f some_host_file | a2kit put -t sec -f 17,0,1 -d mydos33.woz
 ```
 
 It is important to understand this is a blind write, there are no checks against breaking whatever file system is on the disk.
@@ -100,7 +100,7 @@ You can also write a block by pipelining some data into `put`:
 
 ```shell
 # dangerous operation
-a2kit get -f some_local_file | a2kit put -t block -f 272 -d mydos33.dsk
+a2kit get -f some_host_file | a2kit put -t block -f 272 -d mydos33.dsk
 ```
 
 It is important to understand this is a blind write, there are no checks against breaking whatever file system is on the disk.
